@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -1577,16 +1577,16 @@ wheels = [
 
 [[package]]
 name = "opensysml"
-version = "0.12.1"
+version = "0.13.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "grpcio" },
     { name = "protobuf" },
     { name = "sigstore" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c9/12/a9bbbc9facff3acc2d59034320c1d3ac1d0c4ee3a7ce651d60ebf192d399/opensysml-0.12.1.tar.gz", hash = "sha256:687380c4b7fa20aa133a7ffddf7a6467a4398b6ece464ad1583dc88f49fab4db", size = 480670, upload-time = "2026-11-06T04:09:55.025Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1f/dc/3a892c9a95a6a104c18d380d79d84f0f1537ba597e3b062baff39579da2d/opensysml-0.13.0.tar.gz", hash = "sha256:4a79dec592db7988d040f409bbfb182ad6196759d3c1a7e69f8229ebaa816a8d", size = 528425, upload-time = "2026-11-26T02:09:05.39Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a6/da/5c5929d1709140561ebf88da025d70a04f405fa4aafe73ec7e61952d1d95/opensysml-0.12.1-py3-none-any.whl", hash = "sha256:142cab942281aeb6f8badbc852ea2ab8d80a112eeadc0a0e80650d772e9c5bed", size = 267111, upload-time = "2026-11-06T04:09:53.299Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/27/84993c1cfb80db4766385bd7e3d436cf4041dced51bff904e6ab8c040c7b/opensysml-0.13.0-py3-none-any.whl", hash = "sha256:79fad45243929cd100b85c25b600fbca76189eed16d3c96b1e92df41428679a0", size = 293474, upload-time = "2026-11-26T02:09:04.017Z" },
 ]
 
 [[package]]
@@ -1661,7 +1661,7 @@ name = "pexpect"
 version = "4.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ptyprocess", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "ptyprocess" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz", hash = "sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f", size = 166450, upload-time = "2023-11-25T09:07:26.339Z" }
 wheels = [
@@ -2312,8 +2312,8 @@ name = "secretstorage"
 version = "3.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
-    { name = "jeepney", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "cryptography" },
+    { name = "jeepney" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1c/03/e834bcd866f2f8a49a85eaff47340affa3bfa391ee9912a952a1faa68c7b/secretstorage-3.5.0.tar.gz", hash = "sha256:f04b8e4689cbce351744d5537bf6b1329c6fc68f91fa666f60a380edddcd11be", size = 19884, upload-time = "2025-11-23T19:02:53.191Z" }
 wheels = [
@@ -2500,6 +2500,7 @@ wheels = [
 name = "tradespace"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["case", "dev", "docs", "paper"]
 dependencies = [
     { name = "matplotlib" },
     { name = "numpy" },
