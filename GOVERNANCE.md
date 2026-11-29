@@ -77,7 +77,7 @@ script or a test checks it) or a guideline (a named role judges it):
 - `.github/pull_request_template.md` — executable: `tests/test_admissibility.py` checks that it carries the sections the pull request check reads.
 
 Each is changed by a pull request into `dev` or a direct commit to `dev`, approved by the owners on its own
-`.github/CODEOWNERS` line (the three code owners) and pushed by a maintainer or a Repository admin: the
+`.github/CODEOWNERS` line (the code owners) and pushed by a maintainer or a Repository admin: the
 `governance-files` push ruleset refuses a push that touches one of these paths by anyone else, a pull request's
 merge included. The declaration's `codeowners` and `control` fields record both.
 

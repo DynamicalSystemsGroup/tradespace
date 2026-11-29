@@ -479,3 +479,29 @@ verbatim:
 
 Still open, and his: the second point of `rororowyourboat`'s comment on pull request #16 (independent review of
 substantive changes into `dev`).
+
+## Amendment 8: `tylerdmace` a code owner (2026-11-29)
+
+His words, verbatim:
+
+> i am adding a collaborator. i just added tylerdmace on github he will be accepting the invite momentarily. i also
+> need to make a commit on the governance PR that adds him as a codeowner so he can help clean up the repo
+> configuration
+
+And on the role, verbatim:
+
+> i gave him maintain level permissions since he has devops skills including the ability to configure in github to
+> match coded rules in the code
+
+**Applied as.** `@tylerdmace` appended to the `*` line and to each of the nine governed files' lines of
+`.github/CODEOWNERS` (the test of this repository's `CODEOWNERS` holds the governed lines equal to the `*` line); not
+to `/paper/`. "The three code owners" in `governance.toml`, `GOVERNANCE.md`, `scripts/admissibility.py`,
+`CHANGELOG.md` and the test now reads "the code owners". His permission response is recorded into the settings
+fixture (`tests/data/wp78/collaborators__tylerdmace__permission.json`, live after he accepted: maintain), which
+raises the checked fields from 70 to 71 (`tests/test_repo_settings.py`, `docs/code-owners.md`). The
+invitation is at the Maintain role, which meets `[code_owners] minimum_permission = "write"`, and Maintain
+(RepositoryRole 2) is on the `governance-files` push ruleset's bypass list, so he pushes governed-file changes
+himself. Rulesets, Actions workflow permissions and Pages are settings GitHub gives to admins only: he edits their
+declaration and an admin applies it, and his local run of `scripts/check_repo_settings.py` does not read the
+admin-only fields (`[actions]`, the rulesets' `bypass_actors`). PyPI and TestPyPI ownership (`docs/code-owners.md`,
+"Adding a code owner") is not given here; it is his to decide.

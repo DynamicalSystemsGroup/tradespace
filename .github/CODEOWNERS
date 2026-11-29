@@ -1,6 +1,6 @@
 # Every path is owned by the code owners named on the `*` line. To add a code owner, append their GitHub login
 # (a user, not a team: the admissibility checks read this line and do not expand teams).
-*   @mzargham @danlessa @rororowyourboat
+*   @mzargham @danlessa @rororowyourboat @tylerdmace
 # The paper's approvers, set apart from the code owners (decided 2026-11-17: "paper PRs are approved by mzargham
 # or jshorish"; "rohan and danilo are for the code and documentation"). The logins on this line review and merge
 # pull requests into `paper` and approve the `paper-release` environment; a login here is not thereby a code owner.
@@ -10,12 +10,12 @@
 # its line, the three code owners (decided 2026-11-17, WP82), and pushed by a Repository admin, directly to dev or as
 # the merge of a pull request: the governance-files push ruleset (.github/governance.toml) refuses any other push that
 # touches these paths. The leading slash anchors each pattern; a directory pattern covers the files in it.
-/.github/CODEOWNERS                 @mzargham @danlessa @rororowyourboat
-/.github/governance.toml            @mzargham @danlessa @rororowyourboat
-/.github/workflows/                 @mzargham @danlessa @rororowyourboat
-/GOVERNANCE.md                      @mzargham @danlessa @rororowyourboat
-/.github/ISSUE_ADMISSIBILITY.md     @mzargham @danlessa @rororowyourboat
-/.github/PR_ADMISSIBILITY.md        @mzargham @danlessa @rororowyourboat
-/.github/RELEASE_ADMISSIBILITY.md   @mzargham @danlessa @rororowyourboat
-/.github/ISSUE_TEMPLATE/            @mzargham @danlessa @rororowyourboat
-/.github/pull_request_template.md   @mzargham @danlessa @rororowyourboat
+/.github/CODEOWNERS                 @mzargham @danlessa @rororowyourboat @tylerdmace
+/.github/governance.toml            @mzargham @danlessa @rororowyourboat @tylerdmace
+/.github/workflows/                 @mzargham @danlessa @rororowyourboat @tylerdmace
+/GOVERNANCE.md                      @mzargham @danlessa @rororowyourboat @tylerdmace
+/.github/ISSUE_ADMISSIBILITY.md     @mzargham @danlessa @rororowyourboat @tylerdmace
+/.github/PR_ADMISSIBILITY.md        @mzargham @danlessa @rororowyourboat @tylerdmace
+/.github/RELEASE_ADMISSIBILITY.md   @mzargham @danlessa @rororowyourboat @tylerdmace
+/.github/ISSUE_TEMPLATE/            @mzargham @danlessa @rororowyourboat @tylerdmace
+/.github/pull_request_template.md   @mzargham @danlessa @rororowyourboat @tylerdmace

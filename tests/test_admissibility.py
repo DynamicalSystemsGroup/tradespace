@@ -250,9 +250,9 @@ def test_the_paper_line_does_not_make_a_code_owner_and_the_star_line_no_approver
 
 def test_this_repository_codeowners_names_the_code_owners_and_the_paper_approvers():
     path = ROOT / ".github" / "CODEOWNERS"
-    assert adm.code_owners(path) == {"mzargham", "danlessa", "rororowyourboat"}
+    assert adm.code_owners(path) == {"mzargham", "danlessa", "rororowyourboat", "tylerdmace"}
     assert adm.paper_approvers(path) == {"mzargham", "jshorish"}  # his word, 2026-11-17 13:05
-    # the governed files' lines name the three code owners (his word, 2026-11-17, WP82)
+    # the governed files' lines name the code owners (his word, 2026-11-17, WP82)
     governed = adm.governed_owners(path)
     assert set(governed) == set(adm.GOVERNED_PATTERNS) and len(governed) == 9
     assert all(owners == adm.code_owners(path) for owners in governed.values()), governed

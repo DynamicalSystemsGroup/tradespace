@@ -45,7 +45,7 @@ the Maintain role and Repository admin, always). Issue #24 lists the steps as a 
 is merged, and no other push to `dev` happens between the settings and the merge. After the merge (the first may also
 be set before it), the three local-only settings: 3. Settings, General, Pull Requests: "Automatically delete head
 branches" on; 4. `main-review` loses its bypass actor; 5. the workflow permissions become read, approving reviews
-off. Then your local run reads `conforming (70 fields)`, and a `--record` run of `scripts/check_repo_settings.py` into the
+off. Then your local run reads `conforming (71 fields)`, and a `--record` run of `scripts/check_repo_settings.py` into the
 recorded fixture under `tests/data/` replaces the hand-edited files in a follow-up commit.
 
 Settings, Labels: create `draft` and `small-fix`. The scope-of-work template applies `draft`; a code owner removes it

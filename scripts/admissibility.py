@@ -48,7 +48,7 @@ PAPER_FIELDS = ("Paper",)  # required as well on a pull request into ``paper``
 PAPER_BRANCH = "paper"
 PAPER_PATTERNS = ("paper/", "/paper/")  # the CODEOWNERS line of the repository's paper directory
 # The governed files (GOVERNANCE.md, "The secondary rules"): each has its own anchored CODEOWNERS
-# line, whose logins approve a change to it (decided 2026-11-17: the three code owners);
+# line, whose logins approve a change to it (decided 2026-11-17: the code owners);
 # .github/governance.toml names the same patterns in governed_files and restricts who pushes them.
 GOVERNED_PATTERNS = (
     "/.github/CODEOWNERS",

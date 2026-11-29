@@ -25,8 +25,9 @@ OWNERS = crs.code_owners(ROOT / ".github" / "CODEOWNERS")
 APPROVERS = crs.paper_approvers(ROOT / ".github" / "CODEOWNERS")
 # the fixture's fields: 61 at WP78; 64 with the paper approvers (WP79: their row and two logins);
 # 69 with the governance-files push ruleset (WP82: target, enforcement, bypass actors, rules,
-# paths); 70 with the general settings' delete_branch_on_merge (WP82 Amendment 3)
-FIELDS = 70
+# paths); 70 with the general settings' delete_branch_on_merge (WP82 Amendment 3);
+# 71 with a fourth code owner (WP82 Amendment 8)
+FIELDS = 71
 # five rulesets' bypass actors, the two workflow-permission fields and delete_branch_on_merge
 LOCAL_ONLY = 8
 
