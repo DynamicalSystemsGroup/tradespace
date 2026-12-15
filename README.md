@@ -26,6 +26,19 @@ ts = HyperbolicTradeSpace(temperature=20.0).fit(M)  # real table: `select_temper
 print(trade_off_report(ts, M).exponents.round(2))
 ```
 
+## Engineering studies
+
+[Check three CubeSat proposals](docs/engineering/cubesat.md) against recorded simulations or
+[plan a study with your own data](docs/engineering/study.md). Replay the CubeSat decision offline
+from this checkout with `uv run python examples/adcs/replay_proposals.py`.
+
+To [test a larger battery](docs/engineering/battery.md), run
+`uv run python examples/adcs/battery_check.py` with the default case dependencies.
+For a measured dataset, [convert a fitted elasticity to grain and straw yields](docs/engineering/elasticity.md).
+
+See the [engineering wiki drafts](wiki/Home.md) for the case architecture, external solar
+water study and research questions.
+
 ## Layout
 
 - `src/tradespace/`: the Python package (fit a frontier, read its trade-offs).

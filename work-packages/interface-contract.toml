@@ -247,7 +247,7 @@ generated_consumer = "the paper's build (appendices); not the docsite"
 [docs]
 dir = "docs/"
 pages = [
-  "index.md", "getting-started.md", "user-guide/index.md", "user-guide/overview.md", "user-guide/conditioning.md",
+  "index.md", "getting-started.md", "engineering/cubesat.md", "engineering/battery.md", "engineering/study.md", "engineering/elasticity.md", "user-guide/index.md", "user-guide/overview.md", "user-guide/conditioning.md",
   "user-guide/fitting.md", "user-guide/temperature.md", "user-guide/choosing-k.md", "user-guide/tensions.md", "user-guide/tension-routes.md", "user-guide/chart.md",
   "user-guide/prediction.md", "user-guide/termination.md", "user-guide/limitations.md",
   "examples.md", "examples/perovskite.md", "examples/amniote.md", "examples/wheat.md", "bridge.md", "theory.md", "further-reading.md", "code-owners.md",
@@ -278,7 +278,7 @@ rename_rule = "the presentation side owns the pages; the technical side edits no
 api_reference_page = "docs/api-reference.md"
 api_reference_source = "numpydoc docstrings of the public names, rendered by the docsite"
 presentation_pages = [
-  "docs/index.md", "docs/getting-started.md", "docs/user-guide/index.md", "docs/user-guide/overview.md",
+  "docs/index.md", "docs/getting-started.md", "docs/engineering/cubesat.md", "docs/engineering/battery.md", "docs/engineering/study.md", "docs/engineering/elasticity.md", "docs/user-guide/index.md", "docs/user-guide/overview.md",
   "docs/user-guide/conditioning.md", "docs/user-guide/fitting.md", "docs/user-guide/temperature.md", "docs/user-guide/choosing-k.md", "docs/user-guide/tensions.md", "docs/user-guide/tension-routes.md",
   "docs/user-guide/chart.md", "docs/user-guide/prediction.md", "docs/user-guide/termination.md",
   "docs/user-guide/limitations.md", "docs/examples.md", "docs/examples/perovskite.md", "docs/examples/amniote.md", "docs/examples/wheat.md", "docs/bridge.md", "docs/theory.md", "docs/further-reading.md", "docs/code-owners.md", "docs/api-reference.md",
@@ -365,7 +365,7 @@ paths = [
 [ownership.wp8a]
 paths = [
   "mkdocs.yml", "glossary.yaml", "site/", "scripts/", ".github/workflows/site.yml",
-  ".github/workflows/pages-deploy.yml", "tests/test_site.py", "tests/test_paper_slot.py", "docs/index.md", "docs/getting-started.md", "docs/user-guide/",
+  ".github/workflows/pages-deploy.yml", "tests/test_site.py", "tests/test_paper_slot.py", "docs/index.md", "docs/getting-started.md", "docs/engineering/", "docs/user-guide/",
   "docs/api-reference.md", "docs/examples.md", "docs/examples/", "docs/bridge.md", "docs/theory.md", "docs/further-reading.md", "docs/code-owners.md", "docs/generated/", "docs/superpowers/notes/paper-sources/",
 ]
 

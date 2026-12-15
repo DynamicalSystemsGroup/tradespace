@@ -10103,3 +10103,43 @@ status = "backed"
 disposition = "keep"
 source = "the supervisor's sentence for the root page, 2026-11-17 (WP64-decisions.md, \"The root page's closing sentence\")"
 note = "Position claim, the author's judgement: once a model-based method shows its reasoning, says where the data do not reach and can be rerun, automated loops can accelerate exploration and optimization without loss of interpretability. Stated as a possibility (\"can be\"), not a result of the package."
+
+[[claim]]
+id = "C1122"
+fragment = "The middle choice changes from 27 spacecraft to 13. The other two choices stay put."
+file = "docs/engineering/cubesat.md"
+anchor = ""
+kind = "R"
+backing = ["gen:examples/adcs/replay_proposals.py::rank", "test:tests/test_replay_proposals.py::test_shortlist"]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1123"
+fragment = "All three pass. ... Each position miss alone exceeds the band. ... Both configurations exceed the model's 30% depth-of-discharge limit."
+file = "docs/engineering/cubesat.md"
+anchor = ""
+kind = "R"
+backing = ["gen:examples/adcs/replay_proposals.py::replay", "test:tests/test_replay_proposals.py::test_decision_table", "file:examples/adcs/model_v2/cubesat.sysml"]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1124"
+fragment = "depth of discharge falls from 39.35% to 27.01% ... Both 32 Wh rows pass settling, momentum, power and depth of discharge. ... Both exceed the limit."
+file = "docs/engineering/battery.md"
+anchor = ""
+kind = "R"
+backing = ["gen:examples/adcs/battery_check.py::compare", "test:tests/test_engineering_recipes.py::test_battery_decision", "file:examples/adcs/model_v2/cubesat.sysml"]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1125"
+fragment = "At temperature 100 just five rows lie in the default band. ... about −0.78 ... about −0.968%"
+file = "docs/engineering/elasticity.md"
+anchor = ""
+kind = "R"
+backing = ["gen:tests/test_engineering_recipes.py::test_yield_interpretation", "test:tests/test_engineering_recipes.py::test_yield_interpretation", "file:examples/wheat/derived/grain_straw.csv"]
+status = "backed"
+disposition = "keep"

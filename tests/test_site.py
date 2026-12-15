@@ -37,6 +37,10 @@ PUBLIC_URL = CONTRACT["build"]["public_url"]
 NAV_PAGES = [
     "index.md",
     "getting-started.md",
+    "engineering/cubesat.md",
+    "engineering/battery.md",
+    "engineering/study.md",
+    "engineering/elasticity.md",
     "user-guide/overview.md",
     "user-guide/conditioning.md",
     "user-guide/fitting.md",
@@ -255,6 +259,11 @@ def test_nav_pages_exist_and_cover_the_contract_pages(mkdocs_config):
     # every hand-written page on disk is in the navigation, and nothing else
     on_disk = {p.relative_to(DOCS).as_posix() for p in source_pages()}
     assert on_disk == (set(pages) | ROUTER_PAGES) - GENERATED_PAGES
+
+
+@pytest.mark.parametrize("page", [p for p in NAV_PAGES if p.startswith("engineering/")])
+def test_engineering_recipe_budget(page):
+    assert prose_words(DOCS / page) <= 700
 
 
 def test_word_budgets_hold():
