@@ -6,8 +6,10 @@ For an analyst with a table of evaluated designs. The [paper](paper:sect-problem
 - [Bring my own system model, and know what must hold](getting-started.md#your-own-data)
 - [Place it beside principal component analysis, or PCA, and scikit-learn](user-guide/overview.md)
 - [Read the limits](user-guide/limitations.md)
-- [See the worked case](examples.md): a cubesat trade study, a synthetic satellite demonstrator.
-- [Pick a point on the chart and get a design](bridge.md): the route back, the conjecture it is and how to check it.
+- [Check CubeSat proposals](engineering/cubesat.md)
+- [Plan a study](engineering/study.md)
+- [Explore the synthetic CubeSat study](examples.md)
+- [Go from a chart point to a design](bridge.md)
 
 `tradespace` learns the shape of a design trade space from evaluated designs. Give it a
 table of designs, each scored on several metrics where larger is better, and it fits a frontier

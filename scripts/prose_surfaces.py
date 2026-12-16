@@ -10,7 +10,7 @@ The surfaces:
     ``paper/supporting_material.ipynb``: each appendix by heading (Appendix D is generated from
     ``glossary.yaml`` and is read through the glossary surface, not twice).
 ``docs``
-    ``docs/*.md`` and ``docs/user-guide/*.md``, one surface per page.
+    ``docs/*.md``, ``docs/user-guide/*.md`` and ``docs/engineering/*.md``, one surface per page.
 ``example``
     ``examples/adcs/case-model.md``.
 ``readme``
@@ -370,6 +370,7 @@ def collect(root: Path = ROOT) -> list[Surface]:
         "front matter",
     )
     pages = sorted(root.glob("docs/*.md")) + sorted(root.glob("docs/user-guide/*.md"))
+    pages += sorted(root.glob("docs/engineering/*.md"))
     for p in pages:
         rel = p.relative_to(root).as_posix()
         bs = _markdown_blocks(root, rel)

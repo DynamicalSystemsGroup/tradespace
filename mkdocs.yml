@@ -67,6 +67,11 @@ plugins:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Engineering workflows:
+      - Check the CubeSat proposals: engineering/cubesat.md
+      - Try a larger battery in OpenSysML: engineering/battery.md
+      - Plan a study: engineering/study.md
+      - Read an elasticity in original units: engineering/elasticity.md
   - User guide:
       - "User guide: start here": user-guide/overview.md
       - Conditioning: user-guide/conditioning.md
