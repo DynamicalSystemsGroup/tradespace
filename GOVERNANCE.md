@@ -27,8 +27,8 @@ Into `dev`, a review of the work. The code owner who merges asks: does this do w
 good-enough item met (conformance by running the check, fitness by looking)? The conditions are
 `.github/PR_ADMISSIBILITY.md`; the review is recorded in the pull request, the merge under the merger's name. The
 code owner who merges may be the pull request's author (decided 2026-11-22: under the rule that a second code owner
-merges every candidate, work on `dev` stopped). Two things do not rest on that merge: nothing is released without the review into `main`, and the governed files
-are under the `governance-files` push ruleset, whose bypass is a ratchet ("The secondary rules").
+merges every candidate, work on `dev` stopped). What does not rest on that merge: nothing is released without the review into `main`, where a code owner who is
+not the author reviews every change since the last release, the governed files' among them.
 
 Into `main`, a review of the release. A code owner who is not the pull request's author asks: is this candidate the
 release? They read the changelog entry, the release issue the pull request closes and the staged site, and merge.
@@ -77,15 +77,10 @@ script or a test checks it) or a guideline (a named role judges it):
 - `.github/pull_request_template.md` — executable: `tests/test_admissibility.py` checks that it carries the sections the pull request check reads.
 
 Each is changed by a pull request into `dev` or a direct commit to `dev`, approved by the owners on its own
-`.github/CODEOWNERS` line (the code owners) and pushed by a maintainer or a Repository admin: the
-`governance-files` push ruleset refuses a push that touches one of these paths by anyone else, a pull request's
-merge included. The declaration's `codeowners` and `control` fields record both.
-
-The ruleset's bypass is a ratchet with two positions (decided 2026-11-22). Open, its position today: the Maintain
-role and Repository admins push a change to a governed file, so every code owner merges one and the ruleset refuses a
-collaborator with write access only. Closed: Repository admins only (the decision of 2026-11-17). It closes once the
-governance structure is stable, by a change to the declaration, and it does not reopen: past the ratchet a governed
-file seldom changes, and a change to one has friction by design.
+`.github/CODEOWNERS` line (the code owners); the `main-review` ruleset requires a code owner's review before the
+change is released. No setting refuses a push that touches one of these paths: GitHub offers no push ruleset on a
+public repository, and the one declared for them was dropped (decided 2026-12-18). The declaration's `codeowners`
+and `control` fields record the control.
 
 Version bumps stay out of the governed set, since they come too often for a file under that control. A workflow calls
 a third-party action through a wrapper, `.github/actions/<owner>/<action>/action.yml`: a composite action of one
@@ -98,8 +93,8 @@ only after the checkout), `pypa/gh-action-pypi-publish` (it does not support a c
 
 ## The declaration and the check
 
-`.github/governance.toml` declares the settings that enforce the release rules: the five rulesets (`main-review`,
-`main-checks`, `dev`, `paper`, and `governance-files`, the push ruleset on the governed files) with their rules,
+`.github/governance.toml` declares the settings that enforce the release rules: the four rulesets (`main-review`,
+`main-checks`, `dev`, `paper`) with their rules,
 parameters and bypass actors; the four environments
 (`github-pages`, `pypi`, `testpypi`, `paper-release`) with their reviewers and branch or tag policies; the Pages
 build; the code owners' and the paper approvers' minimum access; the default workflow permissions. `scripts/check_repo_settings.py` reads

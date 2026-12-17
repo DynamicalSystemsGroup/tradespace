@@ -505,3 +505,28 @@ himself. Rulesets, Actions workflow permissions and Pages are settings GitHub gi
 declaration and an admin applies it, and his local run of `scripts/check_repo_settings.py` does not read the
 admin-only fields (`[actions]`, the rulesets' `bypass_actors`). PyPI and TestPyPI ownership (`docs/code-owners.md`,
 "Adding a code owner") is not given here; it is his to decide.
+
+## Amendment 9: the push ruleset dropped (2026-12-18)
+
+The occasion: `tylerdmace` asked an admin to do steps 1 to 3 of issue #24, merge #16, then do steps 4 to 6. In that
+sitting, step 1 (`controls` required on `main-checks`) was applied through the API; step 2 was refused:
+`POST repos/DynamicalSystemsGroup/tradespace/rulesets` with the declared `governance-files` payload returned HTTP 422,
+"Source public repos cannot have push rules". The answer of 2026-11-17 ("Yes, it is offered", above) was about the
+settings page; the API does not create one. Step 1 was reverted at once, since the `controls` job on `dev` compares
+the live settings with `dev`'s declaration, which does not yet require `controls`; `dev`'s declaration read
+`conforming (64 fields)` afterwards. Step 3 was not applied.
+
+Asked "GitHub refuses push rulesets on public repositories, so the `governance-files` ruleset that #16 declares, and
+that issue #24 step 2 creates, can't exist on tradespace. What should stand in for the push ruleset?", with the
+options "Drop it, CODEOWNERS only", "Replace with a CI check", "Require PRs into dev" and "Make the repo private", his
+answer, verbatim:
+
+> Drop it, CODEOWNERS only
+
+**Applied as.** Amendment 9 of `WP82-scope-of-work.md` (D-36 to D-38, R-30 and R-31). The ruleset leaves the
+declaration; a governed file is approved by its `CODEOWNERS` line, whose review `main-review` requires at the release.
+
+**What lapses with it.** The ratchet of Amendment 6 (it was the ruleset's bypass). The reading of Amendment 5 that
+"cannot tamper" rests on the push ruleset: a code owner's self-merge into `dev` now rests on the review into `main`
+alone. Amendment 7 stands. The second point of `rororowyourboat`'s comment (independent review of substantive changes
+into `dev`) stays open, and his.

@@ -43,10 +43,9 @@ All notable changes to this project are recorded here, in the format of
   was write through 0.1), and `controls`, the settings check, is a required status check on `main` beside the three
   shards and `admissibility`; both declared in `.github/governance.toml` and set on GitHub after the merge (WP82).
 - The governed files (the secondary rules of `GOVERNANCE.md`) are under a declared control: a `CODEOWNERS` line per
-  file naming the code owners as the approvers of a change to it, and the `governance-files` push ruleset,
-  which refuses a push touching one of them by anyone but a maintainer or a Repository admin. That bypass is the
-  open position of a ratchet: it closes to Repository admins only once the governance structure is stable, after
-  version bumps have left the governed set (WP82, Amendment 6).
+  file naming the code owners as the approvers of a change to it, whose review the `main-review` ruleset requires
+  before the change is released. The push ruleset once declared for them is dropped: GitHub offers none on a public
+  repository (WP82, Amendment 9).
 - The action pins sit outside the governed workflows: a workflow calls a third-party action through a wrapper under
   `.github/actions/`, a composite action of one step that holds the pinned commit, so a dependency update of an
   action changes no governed file and no longer forces a minor release. `actions/checkout`,

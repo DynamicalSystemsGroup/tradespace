@@ -7,9 +7,8 @@
 # The leading slash anchors the pattern to the repository's `paper/` directory (`site/paper/` stays with the `*` line).
 /paper/   @mzargham @jshorish
 # The governed files (GOVERNANCE.md, "The secondary rules"): a change to any of them is approved by the owners on
-# its line, the three code owners (decided 2026-11-17, WP82), and pushed by a Repository admin, directly to dev or as
-# the merge of a pull request: the governance-files push ruleset (.github/governance.toml) refuses any other push that
-# touches these paths. The leading slash anchors each pattern; a directory pattern covers the files in it.
+# its line, the code owners (decided 2026-11-17, WP82), whose review the main-review ruleset requires before the change
+# is released. The leading slash anchors each pattern; a directory pattern covers the files in it.
 /.github/CODEOWNERS                 @mzargham @danlessa @rororowyourboat @tylerdmace
 /.github/governance.toml            @mzargham @danlessa @rororowyourboat @tylerdmace
 /.github/workflows/                 @mzargham @danlessa @rororowyourboat @tylerdmace

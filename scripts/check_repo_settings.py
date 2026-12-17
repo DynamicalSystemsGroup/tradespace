@@ -1,7 +1,7 @@
 """Compare the repository's live settings on GitHub with their declaration.
 
-The declaration is ``.github/governance.toml`` (``GOVERNANCE.md``): the rulesets (branch rulesets
-with their conditions; the push ruleset on the governed files, which has none), the environments
+The declaration is ``.github/governance.toml`` (``GOVERNANCE.md``): the rulesets (with their
+conditions; a push ruleset, which has none, is compared without them), the environments
 and their deployment policies, the Pages build, the code owners' access, the paper approvers'
 access, the default workflow permissions and the repository's general settings (the deletion of
 a merged pull request's branch). The checker reads each through ``gh api`` (the

@@ -598,3 +598,34 @@ runs on `paper`; the issue workflows run from the default branch, so they read t
   not the action's. This held for a pin in a workflow too; what changes is who can move it while the ratchet is closed
   (anyone who can push to `dev`, where before only an admin). The `pins` check does not test where a commit comes
   from.
+
+### Amendment 9 (2026-12-18): the push ruleset dropped
+
+His answer, verbatim (`WP82-decisions.md`, "Amendment 9"): "Drop it, CODEOWNERS only".
+
+**Purpose.** The `governance-files` push ruleset cannot exist on this repository: GitHub refuses a push ruleset on a
+public repository (`POST repos/DynamicalSystemsGroup/tradespace/rulesets`, HTTP 422, "Source public repos cannot have
+push rules"). While the declaration names it, the push run of `controls` after the merge cannot be green.
+
+**Goal changed.** The governed files are held by their `CODEOWNERS` lines and the review into `main`; no setting
+restricts a push by path. G9 (the ratchet) lapses with the ruleset; G10 (the pins outside the governed workflows)
+stands, since a governed change still waits for a code owner's review at the release.
+
+**Deliverables.**
+
+- **D-36** The declaration: the `governance-files` ruleset removed from `.github/governance.toml`; each
+  `governed_files` entry's `control` names its `CODEOWNERS` line and the `main-review` review.
+- **D-37** The checker's fixture and tests: the ruleset's recorded files removed from `tests/data/wp78/`; 66 fields
+  (from 71), 7 local-only (from 8); the test of a path missing from the push ruleset removed; the governed-files
+  test holds each `control` to the `CODEOWNERS` line and `main-review`. The checker keeps its support for a push
+  ruleset.
+- **D-38** The prose: `GOVERNANCE.md` ("The two reviews", "The secondary rules", "The declaration and the check"),
+  `.github/CODEOWNERS`, `.github/PR_ADMISSIBILITY.md`, `docs/code-owners.md`, the changelog, the fixture's README,
+  the checker's docstring; issue #24 (step 2 removed), issue #12 and the description of pull request #16.
+
+**Requirements.**
+
+- **R-30** (conformance) `uv run python scripts/check_repo_settings.py` on the branch, before the settings sitting,
+  names five differences, the settings of issue #24 and no other.
+- **R-31** (conformance) The Tests workflow passes on the pull request's head; after the sitting and the merge, the
+  push run on `dev` is green.

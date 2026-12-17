@@ -26,10 +26,11 @@ APPROVERS = crs.paper_approvers(ROOT / ".github" / "CODEOWNERS")
 # the fixture's fields: 61 at WP78; 64 with the paper approvers (WP79: their row and two logins);
 # 69 with the governance-files push ruleset (WP82: target, enforcement, bypass actors, rules,
 # paths); 70 with the general settings' delete_branch_on_merge (WP82 Amendment 3);
-# 71 with a fourth code owner (WP82 Amendment 8)
-FIELDS = 71
-# five rulesets' bypass actors, the two workflow-permission fields and delete_branch_on_merge
-LOCAL_ONLY = 8
+# 71 with a fourth code owner (WP82 Amendment 8); 66 with the push ruleset dropped
+# (WP82 Amendment 9: GitHub has no push ruleset for a public repository)
+FIELDS = 66
+# four rulesets' bypass actors, the two workflow-permission fields and delete_branch_on_merge
+LOCAL_ONLY = 7
 
 
 @pytest.fixture
@@ -216,7 +217,6 @@ def test_runner_mode_lists_local_only_fields_and_never_reads_them(payloads, tmp_
         "rulesets.main-checks.bypass_actors",
         "rulesets.dev.bypass_actors",
         "rulesets.paper.bypass_actors",
-        "rulesets.governance-files.bypass_actors",
         "actions.default_workflow_permissions",
         "actions.can_approve_pull_request_reviews",
         "general.delete_branch_on_merge",
@@ -296,57 +296,19 @@ def test_a_bad_checked_on_value_is_refused(tmp_path):
             crs.load_declaration(tmp_path / "g.toml")
 
 
-def test_a_governed_path_missing_from_the_push_ruleset_is_named(payloads):
-    """The governance-files push ruleset (WP82) restricts pushes touching the governed paths; a path
-    dropped from it is a difference, and a push ruleset has no branch-condition rows."""
-    rule = ruleset(payloads, "governance-files")["rules"][0]
-    assert rule["type"] == "file_path_restriction"
-    rule["parameters"]["restricted_file_paths"].remove("GOVERNANCE.md")
-    result = compare(payloads)
-    assert result.exit_code == 1
-    (line,) = result.lines()
-    assert line.startswith(
-        "rulesets.governance-files.rules.file_path_restriction.restricted_file_paths: expected"
-    )
-    assert '"GOVERNANCE.md"' in line.split("found")[0]
-    assert '"GOVERNANCE.md"' not in line.split("found")[1]
-    paths = [r.path for r in result.rows if r.path.startswith("rulesets.governance-files")]
-    assert paths == [
-        "rulesets.governance-files.target",
-        "rulesets.governance-files.enforcement",
-        "rulesets.governance-files.bypass_actors",
-        "rulesets.governance-files.rules",
-        "rulesets.governance-files.rules.file_path_restriction.restricted_file_paths",
-    ]
-    # the paths compare as a set: the API's order is not the declaration's
-    rule["parameters"]["restricted_file_paths"] = sorted(
-        rule["parameters"]["restricted_file_paths"] + ["GOVERNANCE.md"], reverse=True
-    )
-    assert compare(payloads).exit_code == 0
-
-
-def test_the_governed_files_are_the_push_rulesets_paths_and_each_has_its_codeowners_line():
-    """The declaration's governed_files table, the governance-files ruleset's paths and the
-    CODEOWNERS lines (scripts/admissibility.py) name the same files; each line's approvers are the
-    code owners (his word, 2026-11-17)."""
+def test_each_governed_file_has_its_codeowners_line():
+    """The declaration's governed_files table and the CODEOWNERS lines (scripts/admissibility.py)
+    name the same files; each line's approvers are the code owners (his word, 2026-11-17). No
+    ruleset restricts their paths: GitHub has no push ruleset for a public repository (WP82
+    Amendment 9)."""
     governed = DECLARATION["governed_files"]
-    push = next(r for r in DECLARATION["rulesets"] if r["name"] == "governance-files")
-    assert push["target"] == "push" and "include" not in push
-    (rule,) = push["rules"]
-    assert sorted(rule["parameters"]["restricted_file_paths"]) == sorted(
-        g["path"] for g in governed
-    )
-    # the open position of the ratchet (his word, 2026-11-22, WP82 Amendment 6)
-    assert crs._actors(push["bypass_actors"]) == [
-        "RepositoryRole:2:always",
-        "RepositoryRole:5:always",
-    ]
+    assert all(r["target"] == "branch" for r in DECLARATION["rulesets"])
     adm = crs._code_owners_module()
     lines = adm.governed_owners(ROOT / ".github" / "CODEOWNERS")
     assert sorted(lines) == sorted(g["codeowners"] for g in governed)
     assert all(owners == OWNERS for owners in lines.values()), lines
     for g in governed:
-        assert "CODEOWNERS line" in g["control"] and "governance-files" in g["control"], g["path"]
+        assert "CODEOWNERS line" in g["control"] and "main-review" in g["control"], g["path"]
 
 
 def test_codeowners_without_a_login_is_a_difference(payloads):
@@ -400,7 +362,6 @@ def test_the_declaration_names_this_repository_and_codeowners():
         "main-checks",
         "dev",
         "paper",
-        "governance-files",
     }
     assert {e["name"] for e in DECLARATION["environments"]} == {
         "github-pages",

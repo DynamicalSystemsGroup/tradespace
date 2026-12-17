@@ -32,20 +32,18 @@ declaration with settings already changed and is green. A local-only field (the 
 bypass actors, the deletion of merged branches) is attested by your local run after the merge. The settings below
 are the ones the declaration does not hold.
 
-The governed files (`GOVERNANCE.md`, the secondary rules) each have their own `CODEOWNERS` line naming the three
-code owners as the approvers of a change to them, and the `governance-files` push ruleset refuses a push that
-touches one of them by anyone but a maintainer or a Repository admin, so any code owner merges a pull request that
-changes a governed file. That bypass is the open position of a ratchet; closed, it is Repository admins only
-(`GOVERNANCE.md`, "The secondary rules").
+The governed files (`GOVERNANCE.md`, the secondary rules) each have their own `CODEOWNERS` line naming the code
+owners as the approvers of a change to them; the `main-review` ruleset requires a code owner's review before the
+change is released. No setting refuses a push that touches one of them: GitHub offers no push ruleset on a public
+repository.
 
 For the 0.2 governance change, once the declaration is approved, any Repository admin (today `mzargham` and
-`danlessa`) applies the two runner-checked settings in one sitting before the merge: 1. `main-checks` gains the
-required check `controls`; 2. the push ruleset `governance-files` is created (active; the nine governed paths; bypass
-the Maintain role and Repository admin, always). Issue #24 lists the steps as a checklist for that sitting. Then the governance pull request
+`danlessa`) applies the runner-checked setting in one sitting before the merge: 1. `main-checks` gains the
+required check `controls`. Issue #24 lists the steps as a checklist for that sitting. Then the governance pull request
 is merged, and no other push to `dev` happens between the settings and the merge. After the merge (the first may also
-be set before it), the three local-only settings: 3. Settings, General, Pull Requests: "Automatically delete head
-branches" on; 4. `main-review` loses its bypass actor; 5. the workflow permissions become read, approving reviews
-off. Then your local run reads `conforming (71 fields)`, and a `--record` run of `scripts/check_repo_settings.py` into the
+be set before it), the three local-only settings: 2. Settings, General, Pull Requests: "Automatically delete head
+branches" on; 3. `main-review` loses its bypass actor; 4. the workflow permissions become read, approving reviews
+off. Then your local run reads `conforming (66 fields)`, and a `--record` run of `scripts/check_repo_settings.py` into the
 recorded fixture under `tests/data/` replaces the hand-edited files in a follow-up commit.
 
 Settings, Labels: create `draft` and `small-fix`. The scope-of-work template applies `draft`; a code owner removes it
