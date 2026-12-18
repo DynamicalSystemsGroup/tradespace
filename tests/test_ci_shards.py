@@ -55,7 +55,9 @@ def test_three_shards_cover_every_software_test():
     assert 'fast) uv run pytest $opts -m "not slow and not paper" ;;' in RUN
     assert 'uv run pytest $opts -m "slow and not paper" $ignores ;;' in RUN
     assert "--ignore=$m" in RUN
-    assert 'docs) uv run pytest $opts -m "slow and not paper" $DOCS_MODULES ;;' in RUN
+    docs = RUN.split("docs)", 1)[1].split(";;", 1)[0]
+    assert 'uv run pytest -q -m "slow and not paper and xdist_group" $DOCS_MODULES' in docs
+    assert 'uv run pytest $opts -m "slow and not paper and not xdist_group" $DOCS_MODULES' in docs
     for run in (RUN, WINDOWS_RUN):
         commands = [line for line in run.splitlines() if "uv run pytest" in line]
         assert commands and all("not paper" in c for c in commands), commands
@@ -70,6 +72,7 @@ def test_docs_modules_exist_and_hold_no_paper_module():
         "tests/test_docs.py",
         "tests/test_narrative.py",
         "tests/test_paper_slot.py",
+        "tests/test_site_metadata.py",
     ]
     for m in DOCS_MODULES:
         assert (ROOT / m).is_file(), m
