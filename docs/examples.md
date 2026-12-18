@@ -60,7 +60,7 @@ case.association_figure(study, fit)
 
 The [choosing-K checks](user-guide/choosing-k.md) on both regimes, each at its K = 1 temperature ([recipe](user-guide/choosing-k.md#the-temperature)).
 
-```python {.runnable}
+```python {.runnable .no-figure}
 import numpy as np
 from tradespace import HyperbolicTradeSpace
 
@@ -111,7 +111,7 @@ thinnest term holds 0.28 (0.21 at K = 3). The baseline regime drops by 0.055, 0.
 bending with no break, so that mean level cannot choose K; its thinnest term holds 0.35 at K = 2 and
 0.13 at K = 3.
 
-```python {.runnable}
+```python {.runnable .no-figure}
 for K in (2, 3, 4):
     M, tau = studies["primary"].M, taus["primary"]
     print(
