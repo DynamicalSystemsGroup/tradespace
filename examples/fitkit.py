@@ -12,11 +12,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
+import time
 import tomllib
+import urllib.error
 import urllib.request
 import warnings
 import zipfile
+from email.utils import parsedate_to_datetime
+from http.client import IncompleteRead
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -52,6 +58,58 @@ def verify(path, manifest):
             )
 
 
+def _retry_after(value):
+    """Return seconds for either form of the HTTP Retry-After header."""
+    if not value:
+        return 0
+    if value.isdecimal():
+        return int(value)
+    try:
+        return parsedate_to_datetime(value).timestamp() - time.time()
+    except (ValueError, TypeError, OverflowError):
+        return 0
+
+
+def _download_archive(manifest, target):
+    """Publish only verified bytes. A failed attempt never becomes a cache hit."""
+    url = manifest["url"]
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "tradespace-docs (+https://github.com/DynamicalSystemsGroup/tradespace)"
+        },
+    )
+    with TemporaryDirectory(dir=target.parent) as directory:
+        partial = Path(directory) / target.name
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(request, timeout=60) as response:
+                    expected = manifest["size"]
+                    data = response.read(expected + 1)
+                    # A bounded read can return early at EOF without raising IncompleteRead.
+                    declared = response.headers.get("Content-Length")
+                    if len(data) < expected and declared == str(expected):
+                        raise IncompleteRead(data, expected - len(data))
+            except (urllib.error.URLError, TimeoutError, ConnectionError, IncompleteRead) as exc:
+                delay = 5 * 2**attempt
+                failure = f"Could not download {target.name} from {url}: {exc}"
+                if isinstance(exc, urllib.error.HTTPError):
+                    exc.close()
+                    if exc.code not in (408, 429, 500, 502, 503, 504):
+                        raise RuntimeError(failure) from exc
+                    delay = max(delay, _retry_after(exc.headers.get("Retry-After")))
+                # Never retry earlier than requested by the server.
+                if attempt == 3 or delay > 120:
+                    raise RuntimeError(failure) from exc
+                print(f"{target.name}: {exc}. Retrying in {delay:.1f}s", file=sys.stderr)
+                time.sleep(delay)
+            else:
+                partial.write_bytes(data)
+                verify(partial, manifest)
+                partial.replace(target)
+                return
+
+
 def fetch_zip(manifest, cache):
     """Download the archive named in ``manifest`` into ``cache`` (once), verify it, unpack it.
 
@@ -61,9 +119,10 @@ def fetch_zip(manifest, cache):
     cache = Path(cache)
     cache.mkdir(parents=True, exist_ok=True)
     zpath = cache / manifest["file"]
-    if not zpath.exists():
-        urllib.request.urlretrieve(manifest["url"], zpath)
-    verify(zpath, manifest)
+    if zpath.exists():
+        verify(zpath, manifest)
+    else:
+        _download_archive(manifest, zpath)
     out = cache / "unpacked"
     if not out.exists():
         with zipfile.ZipFile(zpath) as zf:

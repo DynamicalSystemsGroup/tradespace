@@ -1,12 +1,11 @@
 """The public-link metadata of the staged site (WP80): one source of values; description,
 canonical address, Open Graph, Twitter card and JSON-LD on the root page, the history page, the
 abstract page and every docs page; the preview image; ``robots.txt`` and the sitemap. The site is
-composed once into a temporary directory (the abstract slot, offline) and served on 127.0.0.1 for
+composed once into a temporary directory (the abstract slot) and served on 127.0.0.1 for
 the address checks."""
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
 import sys
@@ -36,10 +35,6 @@ MKDOCS = yaml.safe_load(
 )
 VALUES = site_metadata.load()
 PUBLIC = VALUES["url"]
-HAVE_MKDOCS = all(
-    importlib.util.find_spec(m) is not None
-    for m in ("mkdocs", "material", "mkdocstrings", "mkdocs_bibtex")
-)
 ROOT_PAGES = ("index.html", "history.html", "paper/index.html")
 DOCS_PAGES = ("docs/index.html", "docs/getting-started/index.html", "docs/theory/index.html")
 OG = ("og:title", "og:description", "og:url", "og:image", "og:image:width", "og:image:height",
@@ -48,17 +43,6 @@ TWITTER = ("twitter:card", "twitter:title", "twitter:description", "twitter:imag
 
 
 # --- the staged site ---------------------------------------------------------------------------
-
-
-@pytest.fixture(scope="module")
-def assembled(tmp_path_factory) -> Path:
-    """The composed site (the abstract slot); slow and in the ``site`` group by its name."""
-    if not HAVE_MKDOCS:
-        pytest.skip("the docs dependency group is not installed (mkdocs not importable)")
-    out = tmp_path_factory.mktemp("site")
-    generated = tmp_path_factory.mktemp("generated")
-    stage_site.stage(out, slot="abstract", generated_dir=generated)
-    return out
 
 
 @pytest.fixture(scope="module")
@@ -287,6 +271,7 @@ def test_every_image_and_canonical_address_exists_in_the_tree_and_serves(assembl
         local = served + "/" + address.removeprefix(PUBLIC)
         with urllib.request.urlopen(local, timeout=10) as response:
             assert response.status == 200, address
+            assert response.read(), address
 
 
 # --- the preview image -----------------------------------------------------------------------
