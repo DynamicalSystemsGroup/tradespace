@@ -7,6 +7,8 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 No change to the package's code: what a user installs behaves as in 0.1.0. This release brings a rewritten
 README and contributor setup, a new worked example on measured software-project data, and an update to how the
 repository makes releases (every release now needs a second code owner's approval, and the version number follows
