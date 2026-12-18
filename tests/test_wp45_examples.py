@@ -132,7 +132,7 @@ def test_archive_retries_then_reuses_verified_cache(tmp_path, archive, network):
     cache = tmp_path / "cache"
     for _ in range(2):
         out = fitkit.fetch_zip(manifest, cache)
-        assert (out / "table.csv").read_text() == "x,y"
+        assert (out / "table.csv").read_text(encoding="utf-8") == "x,y"
     assert opener.call_count == 4
     assert [call.args[0] for call in sleep.call_args_list] == [8, 10, 20]
     (cache / manifest["file"]).write_bytes(b"x" * len(data))
