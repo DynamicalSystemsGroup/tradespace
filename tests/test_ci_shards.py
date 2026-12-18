@@ -127,11 +127,11 @@ def test_every_shard_keeps_the_provisioning():
 
 
 def test_docs_and_site_cache_only_the_pinned_archives_before_building():
-    site = yaml.safe_load((ROOT / ".github/workflows/site.yml").read_text())
+    site = yaml.safe_load((ROOT / ".github/workflows/site.yml").read_text(encoding="utf-8"))
     expected = set()
     manifests = ["examples/amniote/manifest.toml", "examples/perovskite/manifest.toml"]
     for path in manifests:
-        manifest = tomllib.loads((ROOT / path).read_text())
+        manifest = tomllib.loads((ROOT / path).read_text(encoding="utf-8"))
         expected.add((Path(path).parent / "data" / manifest["file"]).as_posix())
     for job, command in [
         (JOB, "uv run pytest"),
