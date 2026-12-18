@@ -9,6 +9,7 @@ manifest.
 
 import importlib.util
 import sys
+from http.client import HTTPResponse
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import Mock
@@ -89,6 +90,36 @@ def _http_error(status, retry_after=""):
     )
 
 
+def _response(body, length):
+    socket = Mock()
+    headers = f"HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n\r\n".encode()
+    socket.makefile.return_value = BytesIO(headers + body)
+    response = HTTPResponse(socket)
+    response.begin()
+    return response
+
+
+def test_archive_retries_a_truncated_response(tmp_path, archive, network):
+    manifest, data = archive
+    opener, sleep = network
+    opener.side_effect = [_response(data[:3], len(data)), _response(data, len(data))]
+    out = fitkit.fetch_zip(manifest, tmp_path / "cache")
+    assert (out / "table.csv").read_bytes() == b"x,y"
+    assert (out.parent / manifest["file"]).read_bytes() == data
+    sleep.assert_called_once_with(5)
+
+
+def test_archive_complete_but_wrong_size_is_not_retried(tmp_path, archive, network):
+    manifest, _ = archive
+    opener, sleep = network
+    opener.return_value = _response(b"abc", 3)
+    cache = tmp_path / "cache"
+    with pytest.raises(RuntimeError, match="size"):
+        fitkit.fetch_zip(manifest, cache)
+    assert not list(cache.iterdir())
+    sleep.assert_not_called()
+
+
 def test_archive_retries_then_reuses_verified_cache(tmp_path, archive, network):
     manifest, data = archive
     opener, sleep = network
@@ -96,7 +127,7 @@ def test_archive_retries_then_reuses_verified_cache(tmp_path, archive, network):
         _http_error(429, "8"),
         _http_error(503),
         URLError("offline"),
-        BytesIO(data),
+        _response(data, len(data)),
     ]
     cache = tmp_path / "cache"
     for _ in range(2):
@@ -144,7 +175,7 @@ def test_archive_exhaustion_leaves_no_partial_file(tmp_path, archive, network, e
 def test_archive_bad_download_is_never_published(tmp_path, archive, network):
     manifest, data = archive
     opener, sleep = network
-    opener.return_value = BytesIO(b"x" * len(data))
+    opener.return_value = _response(b"x" * len(data), len(data))
     cache = tmp_path / "cache"
     with pytest.raises(RuntimeError, match="sha256"):
         fitkit.fetch_zip(manifest, cache)

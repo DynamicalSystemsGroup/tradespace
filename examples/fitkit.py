@@ -84,7 +84,12 @@ def _download_archive(manifest, target):
         for attempt in range(4):
             try:
                 with urllib.request.urlopen(request, timeout=60) as response:
-                    data = response.read(manifest["size"] + 1)
+                    expected = manifest["size"]
+                    data = response.read(expected + 1)
+                    # A bounded read can return early at EOF without raising IncompleteRead.
+                    declared = response.headers.get("Content-Length")
+                    if len(data) < expected and declared == str(expected):
+                        raise IncompleteRead(data, expected - len(data))
             except (urllib.error.URLError, TimeoutError, ConnectionError, IncompleteRead) as exc:
                 delay = 5 * 2**attempt
                 failure = f"Could not download {target.name} from {url}: {exc}"
