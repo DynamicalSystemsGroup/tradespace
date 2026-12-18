@@ -9,6 +9,20 @@ All notable changes to this project are recorded here, in the format of
 
 ### Added
 
+- Added a `justfile` for uv setup, tests, formatting and documentation checks.
+- The Kitchenham-CSC example: 141 software projects' scope against schedule and budget slack, with the page
+  `docs/examples/kitchenham.md`, the SysML v2 case model, the provenance and analysis code under
+  `examples/kitchenham/` and the verification record (WP76).
+
+### Changed
+
+- Added README navigation and status badges, documented Python 3.12 support and contributor setup,
+  and corrected the release instructions.
+- The docs' links into the paper are withdrawn while the paper is in abstract mode, each pointer the docs' own
+  statement or removed as the paper's role; the working paper is named on the docs home, in Further reading, on the
+  root page and in the README (WP81).
+- The README rewritten to the released state: the install from PyPI first, the getting-started first fit with its
+  output, the links a reader needs, the layout read against the tree, and the root page's figure (WP81 unit 4).
 - The versioning rule and its check (`GOVERNANCE.md`, "Versions"): while the major is 0, a patch release changes
   neither the package's public surface nor a governed file, and a minor release adds capability, changes the surface
   or changes a secondary rule, so this governance update makes the next release 0.2.0 and not 0.1.1, the package's
