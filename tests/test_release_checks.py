@@ -489,10 +489,19 @@ ASSIGNMENT = (
 
 
 def _tree(tmp_path):
-    """A copy of the files the bump writes, from the tree."""
+    """A copy of the files the bump writes, from the tree.
+
+    Right after a release the tree's `## [Unreleased]` entry is empty, and the bump rightly refuses
+    an empty entry; the copy gets one line there so the tests hold on a freshly bumped tree too.
+    """
     for name in PLACES | {"CHANGELOG.md"}:
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, tmp_path / name)
+    log = tmp_path / "CHANGELOG.md"
+    text = log.read_text(encoding="utf-8")
+    if not rc.changelog_section(text, "Unreleased"):
+        text = text.replace("## [Unreleased]\n", "## [Unreleased]\n\n- A change for the test.\n", 1)
+        log.write_text(text, encoding="utf-8")
     return tmp_path
 
 
