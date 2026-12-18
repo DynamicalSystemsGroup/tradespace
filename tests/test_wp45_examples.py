@@ -9,7 +9,11 @@ manifest.
 
 import importlib.util
 import sys
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import Mock
+from urllib.error import HTTPError, URLError
+from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
@@ -56,6 +60,96 @@ def test_verify_fails_loudly(tmp_path):
         fitkit.verify(f, {**good, "md5": "0" * 32})
     with pytest.raises(RuntimeError, match="sha256"):
         fitkit.verify(f, {**good, "sha256": "0" * 64})
+
+
+@pytest.fixture
+def archive(tmp_path):
+    source = tmp_path / "dataset.zip"
+    with ZipFile(source, "w") as zf:
+        zf.writestr("table.csv", "x,y")
+    return {
+        "url": "https://example.invalid/dataset.zip",
+        "file": source.name,
+        "size": source.stat().st_size,
+        "sha256": fitkit.file_hash(source, "sha256"),
+    }, source.read_bytes()
+
+
+@pytest.fixture
+def network(monkeypatch):
+    opener, sleep = Mock(), Mock()
+    monkeypatch.setattr(fitkit.urllib.request, "urlopen", opener)
+    monkeypatch.setattr(fitkit.time, "sleep", sleep)
+    return opener, sleep
+
+
+def _http_error(status, retry_after=""):
+    return HTTPError(
+        "https://example.invalid", status, "failed", {"Retry-After": retry_after}, None
+    )
+
+
+def test_archive_retries_then_reuses_verified_cache(tmp_path, archive, network):
+    manifest, data = archive
+    opener, sleep = network
+    opener.side_effect = [
+        _http_error(429, "8"),
+        _http_error(503),
+        URLError("offline"),
+        BytesIO(data),
+    ]
+    cache = tmp_path / "cache"
+    for _ in range(2):
+        out = fitkit.fetch_zip(manifest, cache)
+        assert (out / "table.csv").read_text() == "x,y"
+    assert opener.call_count == 4
+    assert [call.args[0] for call in sleep.call_args_list] == [8, 10, 20]
+    (cache / manifest["file"]).write_bytes(b"x" * len(data))
+    with pytest.raises(RuntimeError, match="sha256"):
+        fitkit.fetch_zip(manifest, cache)
+
+
+@pytest.mark.parametrize("status,wait", [(404, ""), (403, ""), (429, "121")])
+def test_archive_does_not_retry_permanent_errors_or_excessive_waits(
+    tmp_path, archive, network, status, wait
+):
+    manifest, _ = archive
+    opener, sleep = network
+    opener.side_effect = _http_error(status, wait)
+    with pytest.raises(RuntimeError, match=rf"dataset\.zip.*{status}"):
+        fitkit.fetch_zip(manifest, tmp_path / "cache")
+    opener.assert_called_once()
+    sleep.assert_not_called()
+
+
+def test_archive_retry_after_http_date(monkeypatch):
+    monkeypatch.setattr(fitkit.time, "time", lambda: 1)
+    assert fitkit._retry_after("Thu, 01 Jan 1970 00:00:31 GMT") == 30
+    assert fitkit._retry_after("bad header") == 0
+
+
+@pytest.mark.parametrize("error", [TimeoutError(), _http_error(429)])
+def test_archive_exhaustion_leaves_no_partial_file(tmp_path, archive, network, error):
+    manifest, _ = archive
+    opener, sleep = network
+    opener.side_effect = error
+    cache = tmp_path / "cache"
+    with pytest.raises(RuntimeError, match=r"dataset\.zip"):
+        fitkit.fetch_zip(manifest, cache)
+    assert opener.call_count == 4
+    assert [call.args[0] for call in sleep.call_args_list] == [5, 10, 20]
+    assert not list(cache.iterdir())
+
+
+def test_archive_bad_download_is_never_published(tmp_path, archive, network):
+    manifest, data = archive
+    opener, sleep = network
+    opener.return_value = BytesIO(b"x" * len(data))
+    cache = tmp_path / "cache"
+    with pytest.raises(RuntimeError, match="sha256"):
+        fitkit.fetch_zip(manifest, cache)
+    assert not list(cache.iterdir())
+    sleep.assert_not_called()
 
 
 def test_perovskite_feasibility_rule():
