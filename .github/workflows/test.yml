@@ -37,7 +37,7 @@ env:
   # The modules that build the site and the docs (they share generated files).
   DOCS_MODULES: >-
     tests/test_site.py tests/test_build_generated.py tests/test_docs.py tests/test_narrative.py
-    tests/test_paper_slot.py
+    tests/test_paper_slot.py tests/test_site_metadata.py
 
 jobs:
   controls:
@@ -155,7 +155,10 @@ jobs:
               ignores=""
               for m in $DOCS_MODULES; do ignores="$ignores --ignore=$m"; done
               uv run pytest $opts -m "slow and not paper" $ignores ;;
-            docs) uv run pytest $opts -m "slow and not paper" $DOCS_MODULES ;;
+            # One process shares the assembled site across layout and metadata tests.
+            docs)
+              uv run pytest -q -m "slow and not paper and xdist_group" $DOCS_MODULES
+              uv run pytest $opts -m "slow and not paper and not xdist_group" $DOCS_MODULES ;;
           esac
 
   windows:

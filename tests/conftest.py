@@ -4,15 +4,19 @@ Verification in tiers (notes/verification-strategy.md):
 
 * ``slow`` marks a test that takes over about five seconds (``pytest --durations=60`` lists them).
   ``uv run pytest -m "not slow"`` is the fast suite (tier 1); ``uv run pytest`` is the full suite.
-* Tests that build the site or write shared files run in the one ``xdist_group("site")``, so under
-  ``-n auto --dist loadgroup`` they never run at the same time. A test requesting one of the
+* Tests that build the site or write shared files run in the one ``xdist_group("site")``, which CI
+  runs in one process to share the assembled site. A test requesting one of the
   fixtures in ``SITE_FIXTURES`` is slow and in that group without a decorator.
 * ``paper`` marks a test of the paper (they run in ``.github/workflows/paper.yml`` on the ``paper``
   branch, never in the software's gate). Paper tests are deselected unless
   ``HTS_PAPER_TESTS=1``; the paper's author runs ``HTS_PAPER_TESTS=1 uv run pytest -m paper``.
 """
 
+import importlib.util
 import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -72,3 +76,39 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.slow)
             if item.get_closest_marker("xdist_group") is None:
                 item.add_marker(pytest.mark.xdist_group("site"))
+
+
+@pytest.fixture(scope="session")
+def generated_dir(tmp_path_factory) -> Path:
+    """The paper's generated pages (derivations, verification), built here for the test that
+    asserts them: a test never relies on a file another command left in ``build/``."""
+    return tmp_path_factory.mktemp("generated")
+
+
+@pytest.fixture(scope="session")
+def assembled(tmp_path_factory, generated_dir) -> Path:
+    """Build once for layout and metadata checks on the same site worker."""
+    root = Path(__file__).resolve().parents[1]
+    if not all(
+        importlib.util.find_spec(m) is not None
+        for m in ("mkdocs", "material", "mkdocstrings", "mkdocs_bibtex")
+    ):
+        pytest.skip("the docs dependency group is not installed (mkdocs not importable)")
+    out = tmp_path_factory.mktemp("site")
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts" / "assemble_site.py"),
+            "--out",
+            str(out),
+            "--generated-dir",
+            str(generated_dir),
+            "--slot",
+            "abstract",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-3000:]
+    return out

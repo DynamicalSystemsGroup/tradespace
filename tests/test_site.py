@@ -120,12 +120,6 @@ LIVE_ROUTES = (
     "paper/",
 )
 
-HAVE_MKDOCS = all(
-    importlib.util.find_spec(m) is not None
-    for m in ("mkdocs", "material", "mkdocstrings", "mkdocs_bibtex")
-)
-ASSEMBLE = ROOT / "scripts" / "assemble_site.py"
-
 
 class _Loader(yaml.SafeLoader):
     """SafeLoader that accepts the custom tags MkDocs configurations use."""
@@ -1314,39 +1308,6 @@ def test_pages_deploy_workflow_is_called_only():
 # --- the full build ----------------------------------------------------------------------------
 
 
-@pytest.fixture(scope="session")
-def generated_dir(tmp_path_factory) -> Path:
-    """The paper's generated pages (derivations, verification), built here for the test that
-    asserts them: a test never relies on a file another command left in ``build/``."""
-    return tmp_path_factory.mktemp("generated")
-
-
-@pytest.fixture(scope="session")
-def assembled(tmp_path_factory, generated_dir) -> Path:
-    if not HAVE_MKDOCS:
-        pytest.skip("the docs dependency group is not installed (mkdocs not importable)")
-    if not ASSEMBLE.is_file():
-        pytest.skip("scripts/assemble_site.py has not been delivered yet")
-    out = tmp_path_factory.mktemp("site")
-    result = subprocess.run(
-        [
-            sys.executable,
-            str(ASSEMBLE),
-            "--out",
-            str(out),
-            "--generated-dir",
-            str(generated_dir),
-            "--slot",
-            "abstract",  # offline; the composer never builds the paper
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-3000:]
-    return out
-
-
 @pytest.mark.slow
 def test_assembled_layout(assembled):
     for rel in ("index.html", "docs/index.html", "paper/index.html"):
@@ -1628,34 +1589,54 @@ def test_figure_numbers_run_one_to_n_in_navigation_order(mkdocs_config):
     assert numbers == list(range(1, len(numbers) + 1)), numbers
 
 
+def test_figure_build_runs_only_the_blocks_needed_for_images(tmp_path):
+    bf = _figures_module()
+    page = tmp_path / "example.md"
+    page.write_text(
+        "```python {.runnable}\nx = 2\n```\n"
+        "```python {.runnable .no-figure}\nraise AssertionError\n```\n"
+        "```python {.runnable}\nimport matplotlib.pyplot as plt\nplt.plot([x])\n```\n"
+        "![plot](plot-light.png#only-light)\n"
+        "```python {.runnable}\nraise AssertionError\n```\n",
+        encoding="utf-8",
+    )
+    assert bf.build_page(page, tmp_path, schemes=("light",)) == [tmp_path / "plot-light.png"]
+
+
+def test_figure_build_rejects_a_stale_image(tmp_path, monkeypatch):
+    bf = _figures_module()
+    page = tmp_path / "example.md"
+    page.write_text(
+        "```python {.runnable}\npass\n```\n![plot](plot-light.png#only-light)\n", encoding="utf-8"
+    )
+    (tmp_path / "plot-dark.png").touch()
+    monkeypatch.setattr(bf, "build_page", lambda page, out: [out / "plot-light.png"])
+    with pytest.raises(ValueError, match=r"missing figures.*plot-dark"):
+        bf.build(tmp_path, docs=tmp_path)
+
+
 @pytest.mark.slow
-def test_each_figure_is_produced_by_the_code_shown_above_it(tmp_path):
-    """The runnable blocks of each page, executed by the figure builder, produce exactly the
-    images the page embeds: present, non-blank, and different in the two colour schemes."""
+def test_each_figure_is_produced_by_the_code_shown_above_it(assembled):
+    """The builder checks each page's writes. Check the images served by that same build."""
     from PIL import Image
 
     bf = _figures_module()
-    built = {}
-    for page in bf.pages_with_figures(DOCS):
-        written = bf.build_page(page, tmp_path)
-        names = {name for _, name in bf.page_figures(page)}
-        assert {p.name for p in written} == {
-            f"{n}-{s}.png" for n in names for s in ("light", "dark")
-        }
-        built[page] = names
-    for names in built.values():
-        for name in names:
-            images = {}
-            for scheme in ("light", "dark"):
-                im = Image.open(tmp_path / f"{name}-{scheme}.png").convert("RGBA")
-                assert min(im.size) > 150, (name, im.size)
-                alpha = im.getchannel("A")
-                assert alpha.getextrema()[1] == 255
-                colours = {c for _, c in im.getcolors(1_000_000)}
-                assert len(colours) > 20, f"{name}-{scheme} looks blank"
-                images[scheme] = im.tobytes()
-            assert images["light"] != images["dark"], name
-    embedded = set().union(*built.values())
+    figures = assembled / "docs" / "generated" / "figures"
+    embedded = {name for page in bf.pages_with_figures(DOCS) for _, name in bf.page_figures(page)}
+    assert {p.name for p in figures.glob("*.png")} == {
+        f"{name}-{scheme}.png" for name in embedded for scheme in ("light", "dark")
+    }
+    for name in embedded:
+        images = {}
+        for scheme in ("light", "dark"):
+            im = Image.open(figures / f"{name}-{scheme}.png").convert("RGBA")
+            assert min(im.size) > 150, (name, im.size)
+            alpha = im.getchannel("A")
+            assert alpha.getextrema()[1] == 255
+            colours = {c for _, c in im.getcolors(1_000_000)}
+            assert len(colours) > 20, f"{name}-{scheme} looks blank"
+            images[scheme] = im.tobytes()
+        assert images["light"] != images["dark"], name
     on_pages = set()
     for page in source_pages():
         on_pages |= set(
