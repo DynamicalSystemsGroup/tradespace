@@ -93,7 +93,7 @@ Small fixes need no issue. Discuss new methods and public API changes in an issu
 The first site build downloads the amniote and perovskite archives into each example's
 `data/` directory. Builds verify the size and hashes against `manifest.toml` before using either
 archive. Temporary download errors get up to three retries. For an offline build, place the two
-original ZIPs in those directories using the filenames in the manifests.
+original archives in those directories using the filenames in the manifests.
 
 Code owners follow the [release rules](GOVERNANCE.md) and
 [release instructions](https://dynamicalsystemsgroup.github.io/tradespace/docs/code-owners/).
