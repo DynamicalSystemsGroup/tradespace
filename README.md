@@ -90,6 +90,11 @@ Report bugs, improve the docs or add a reproducible example. Follow the
 [contributor quickstart](CONTRIBUTING.md#start-contributing) to set up a checkout and run checks.
 Small fixes need no issue. Discuss new methods and public API changes in an issue before implementing them.
 
+The first site build downloads the amniote and perovskite archives into each example's
+`data/` directory. Builds verify the size and hashes against `manifest.toml` before using either
+archive. Temporary download errors get up to three retries. For an offline build, place the two
+original archives in those directories using the filenames in the manifests.
+
 Code owners follow the [release rules](GOVERNANCE.md) and
 [release instructions](https://dynamicalsystemsgroup.github.io/tradespace/docs/code-owners/).
 All contributors must follow the [code of conduct](CODE_OF_CONDUCT.md).
