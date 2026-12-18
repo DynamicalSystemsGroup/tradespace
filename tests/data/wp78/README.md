@@ -1,17 +1,8 @@
 # The settings fixture
 
-Responses of the GitHub API recorded on 2026-11-17 by `uv run python scripts/check_repo_settings.py --record
-tests/data/wp78` (WP78; `collaborators__jshorish__permission.json` added by WP79; `collaborators__tylerdmace__permission.json`
-recorded on 2026-11-29, WP82 Amendment 8), one file per endpoint, the
-`__` standing for `/`. The fixture is the declared state, so `test_the_conforming_fixture_passes` holds it to
-`.github/governance.toml`.
-
-Three files are not recordings but the declared state written by hand (WP82, 2026-11-17), since a setting changes
-on GitHub only after the declaration's pull request is merged: `rulesets__27470804.json` (`main-review`, bypass
-actors empty), `actions__permissions__workflow.json` (read, no approving reviews), `rulesets__27471737.json`
-(`main-checks`, `controls` among the required checks). A `--record` run after the settings are changed replaces
-them with recordings.
-
-`repository.json` (the repository itself, `GET repos/{owner}/{repo}`, for the `[general]` table) was recorded on
-2026-11-17 (WP82 Amendment 3) and its one compared field, `delete_branch_on_merge`, edited from the live `false` to
-the declared `true`; the same `--record` run replaces it.
+Responses of the GitHub API recorded by `uv run python scripts/check_repo_settings.py --record tests/data/wp78`,
+one file per endpoint, the `__` standing for `/`. Every file is a recording: the whole set was last recorded on
+2026-12-18 by a Repository admin, after the settings of issue #24 were applied, when the live run read
+`conforming (66 fields)`. The fixture is the declared state, so `test_the_conforming_fixture_passes` holds it to
+`.github/governance.toml`; a change to the declaration that the fixture does not yet show is hand-edited here
+until the setting changes on GitHub and the next `--record` run replaces the edit.

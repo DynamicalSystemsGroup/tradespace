@@ -530,3 +530,15 @@ declaration; a governed file is approved by its `CODEOWNERS` line, whose review 
 "cannot tamper" rests on the push ruleset: a code owner's self-merge into `dev` now rests on the review into `main`
 alone. Amendment 7 stands. The second point of `rororowyourboat`'s comment (independent review of substantive changes
 into `dev`) stays open, and his.
+
+## The settings of issue #24 applied (2026-12-18)
+
+At `tylerdmace`'s request, by `mzargham`'s account through the API. #16 merged (09b5f217, 23:53 UTC on 2026-12-17)
+before steps 1 and 3 were applied, so the push run of `controls` on `dev` failed on the one runner-checked
+difference (`main-checks` without `controls`); step 1 (`controls` required on `main-checks`) and step 3 (head
+branches deleted on merge) were then applied and the run re-run, `controls` green. Step 2 is struck (Amendment 9).
+Step 4 (`main-review` bypass list emptied; it held `User` 10465438, pull requests only) and step 5 (workflow
+permissions read, approving reviews off) followed. Step 6: the local run on `dev` at 09b5f217 read
+`conforming (66 fields)`, and `--record tests/data/wp78` replaced the hand-edited files with recordings; the one
+change beyond timestamps is `rororowyourboat`'s permission, now admin (was write). Step 7 (Dependabot's check for
+updates) is not done here; `tylerdmace` is reworking the Dependabot configuration.
