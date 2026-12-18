@@ -27,7 +27,7 @@ submission without its required fields, and a code owner judges the rest at tria
 
 | Condition | Kind | Enforced or recorded by |
 |---|---|---|
-| A bug report says what happened and what the documentation says should happen, gives an example that runs as pasted, and names the version and the environment | conformance, machine | the form's required fields |
-| The example reproduces the report and the expectation it quotes is the documentation's | fitness, a code owner | the code owner who triages it, in a comment under the `bug` label; a report that does not reproduce is answered and closed (guideline: `CONTRIBUTING.md`, "How a change moves") |
+| A bug report says where it happened (the package, the site, the paper, a workflow, a script, or not sure), what happened and what should have, and how to see it | conformance, machine | the form's required fields |
+| The report reproduces, and a report on the package names its version and environment (asked for at triage when missing) | fitness, a code owner | the code owner who triages it, in a comment under the `bug` label; a report that does not reproduce is answered and closed (guideline: `CONTRIBUTING.md`, "How a change moves") |
 | A question says what the asker is trying to do | conformance, machine | the form's required field |
 | The question is answered on the issue, or becomes a scope of work when it names work to do | fitness, a code owner | the code owner who answers, under the `question` label (guideline: `CONTRIBUTING.md`, "An issue is a scope of work") |

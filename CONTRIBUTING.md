@@ -3,7 +3,8 @@
 ## Start contributing
 
 Search [existing issues](https://github.com/DynamicalSystemsGroup/tradespace/issues) before reporting
-a bug. Include your package version, a minimal example, and expected and actual behavior.
+a bug, in the package, the site, the paper or a workflow. Say what happened, what should have, and how to see it;
+for the package, include its version.
 Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
 
 For a small fix, open a pull request without an issue and ask a maintainer to apply the `small-fix`
