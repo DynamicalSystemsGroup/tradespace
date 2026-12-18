@@ -7,22 +7,17 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
+No change to the package's code: what a user installs behaves as in 0.1.0. This release brings a rewritten
+README and contributor setup, a new worked example on measured software-project data, and an update to how the
+repository makes releases (every release now needs a second code owner's approval, and the version number follows
+a written rule). That governance update is why this is 0.2.0 and not 0.1.1.
+
 ### Added
 
 - Added a `justfile` for uv setup, tests, formatting and documentation checks.
 - The Kitchenham-CSC example: 141 software projects' scope against schedule and budget slack, with the page
   `docs/examples/kitchenham.md`, the SysML v2 case model, the provenance and analysis code under
   `examples/kitchenham/` and the verification record (WP76).
-
-### Changed
-
-- Added README navigation and status badges, documented Python 3.12 support and contributor setup,
-  and corrected the release instructions.
-- The docs' links into the paper are withdrawn while the paper is in abstract mode, each pointer the docs' own
-  statement or removed as the paper's role; the working paper is named on the docs home, in Further reading, on the
-  root page and in the README (WP81).
-- The README rewritten to the released state: the install from PyPI first, the getting-started first fit with its
-  output, the links a reader needs, the layout read against the tree, and the root page's figure (WP81 unit 4).
 - The versioning rule and its check (`GOVERNANCE.md`, "Versions"): while the major is 0, a patch release changes
   neither the package's public surface nor a governed file, and a minor release adds capability, changes the surface
   or changes a secondary rule, so this governance update makes the next release 0.2.0 and not 0.1.1, the package's
@@ -39,15 +34,15 @@ All notable changes to this project are recorded here, in the format of
   `.github/governance.toml` and checked by the `controls` job, and the dry-run step on the code owners' page (WP82,
   Amendment 3).
 
-### Removed
-
-- The `main-review` bypass carried for the 0.1 release (one user, `mzargham`, on pull requests): removed from the
-  governance declaration (`.github/governance.toml`) by this change and from the ruleset by a code owner after its
-  merge, attested by a code owner's local run of `scripts/check_repo_settings.py`; the 0.2 release is the first
-  merged under the review rule without it (`GOVERNANCE.md`).
-
 ### Changed
 
+- Added README navigation and status badges, documented Python 3.12 support and contributor setup,
+  and corrected the release instructions.
+- The docs' links into the paper are withdrawn while the paper is in abstract mode, each pointer the docs' own
+  statement or removed as the paper's role; the working paper is named on the docs home, in Further reading, on the
+  root page and in the README (WP81).
+- The README rewritten to the released state: the install from PyPI first, the getting-started first fit with its
+  output, the links a reader needs, the layout read against the tree, and the root page's figure (WP81 unit 4).
 - A pull request into `dev` is merged by a code owner, who may be its author; the rule that a second code owner
   merges every candidate is withdrawn, since work on `dev` stopped under it. The review by a second code owner is
   the release's, into `main`. The merge check
@@ -77,6 +72,13 @@ All notable changes to this project are recorded here, in the format of
   `dev` (a pull request may carry a declaration ahead of the live settings); it runs on a push to `dev`, a pull
   request into `main`, the release's call and a dispatch. The settings the runner checks are changed in one sitting
   before the merge of the governance change, so the push run after it is green (WP82, Amendment 4).
+
+### Removed
+
+- The `main-review` bypass carried for the 0.1 release (one user, `mzargham`, on pull requests): removed from the
+  governance declaration (`.github/governance.toml`) by this change and from the ruleset by a code owner after its
+  merge, attested by a code owner's local run of `scripts/check_repo_settings.py`; the 0.2 release is the first
+  merged under the review rule without it (`GOVERNANCE.md`).
 
 ## [0.1.0] - 2026-11-17
 
