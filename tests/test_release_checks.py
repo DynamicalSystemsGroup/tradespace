@@ -480,8 +480,11 @@ def test_a_patch_release_without_a_record_in_the_tree_is_refused(repo, capsys):
 PLACES = {p for p, _ in rc.VERSION_PLACES}
 # A version assignment in a tracked file: `version = "X"`, `__version__ = "X"`, `version: X`,
 # `"version": "X"`, `package.version = "X"`, or the contract document's `Current value: `X``.
+# A `package_version` key is provenance (the version that produced a recorded result, e.g. an
+# example's results.json), not a place the bump writes, so it is not an assignment.
 ASSIGNMENT = (
-    r"""^\s*["']?[\w.-]*version[\w.-]*["']?\s*[:=]\s*["']?{v}["']?\s*,?$|Current value: `{v}`"""
+    r"""^\s*["']?(?!package_version)[\w.-]*version[\w.-]*["']?\s*[:=]\s*["']?{v}["']?\s*,?$"""
+    r"""|Current value: `{v}`"""
 )
 
 
