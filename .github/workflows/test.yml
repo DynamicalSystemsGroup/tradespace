@@ -108,6 +108,14 @@ jobs:
         run: |
           v=$(grep -A1 '^name = "opensysml"' uv.lock | grep '^version' | cut -d'"' -f2)
           echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Cache documentation source archives
+        if: matrix.shard == 'docs'
+        uses: ./.github/actions/actions/cache
+        with:
+          path: |
+            examples/amniote/data/ECOL_96_269.zip
+            examples/perovskite/data/perovskitedatabase_data-v1.0.1.zip
+          key: docs-archives-v1-${{ hashFiles('examples/amniote/manifest.toml', 'examples/perovskite/manifest.toml') }}
       - name: Cache the opensysml runtime (downloaded on first use)
         uses: ./.github/actions/actions/cache
         with:

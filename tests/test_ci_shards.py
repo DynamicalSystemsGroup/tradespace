@@ -2,6 +2,7 @@
 and no paper test (offline: reads the YAML and the modules)."""
 
 import re
+import tomllib
 from pathlib import Path
 
 import yaml
@@ -123,3 +124,28 @@ def test_every_shard_keeps_the_provisioning():
     ):
         assert needle in text, needle
     assert "uv sync --locked" in text
+
+
+def test_docs_and_site_cache_only_the_pinned_archives_before_building():
+    site = yaml.safe_load((ROOT / ".github/workflows/site.yml").read_text())
+    expected = set()
+    manifests = ["examples/amniote/manifest.toml", "examples/perovskite/manifest.toml"]
+    for path in manifests:
+        manifest = tomllib.loads((ROOT / path).read_text())
+        expected.add((Path(path).parent / "data" / manifest["file"]).as_posix())
+    for job, command in [
+        (JOB, "uv run pytest"),
+        (site["jobs"]["compose"], "scripts/assemble_site.py"),
+    ]:
+        steps = job["steps"]
+        cache = next(s for s in steps if s.get("name") == "Cache documentation source archives")
+        assert cache["uses"] == "./.github/actions/actions/cache"
+        assert cache.get("if") == ("matrix.shard == 'docs'" if job is JOB else None)
+        assert set(cache["with"]["path"].split()) == expected
+        assert cache["with"]["key"] == (
+            "docs-archives-v1-${{ hashFiles('examples/amniote/manifest.toml', "
+            "'examples/perovskite/manifest.toml') }}"
+        )
+        assert steps.index(cache) < next(
+            i for i, s in enumerate(steps) if command in s.get("run", "")
+        )
