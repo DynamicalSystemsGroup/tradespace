@@ -33,8 +33,8 @@ a written rule). That governance update is why this is 0.2.0 and not 0.1.1.
   `--release`, the release admissibility checks locally, one line each with a verdict; `scripts/release_checks.py
   branches` names a remote branch that is neither long-lived, an open pull request's head, `qc/*` nor the update
   bot's. The branch rule (`GOVERNANCE.md`, "Branches") with the setting `delete_branch_on_merge` declared in
-  `.github/governance.toml` and checked by the `controls` job, and the dry-run step on the code owners' page (WP82,
-  Amendment 3).
+  `.github/governance.toml` and checked by a code owner's local run, and the dry-run step on the code owners' page
+  (WP82, Amendment 3).
 
 ### Changed
 
