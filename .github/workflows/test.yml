@@ -67,7 +67,9 @@ jobs:
         run: uv run --no-project python scripts/check_repo_settings.py --runner --report "$GITHUB_STEP_SUMMARY"
 
   test:
-    name: test (${{ matrix.shard }})
+    # The three shards run on .python-version (the oldest supported Python) under the names the main-checks
+    # ruleset requires; the fast shard also runs on each newer supported Python, under a name of its own.
+    name: ${{ matrix.python && format('test (fast, python {0})', matrix.python) || format('test ({0})', matrix.shard) }}
     needs: controls
     # Runs after controls passed here, or when it was skipped: release.yml ran controls itself, or the event is a
     # pull request into dev, where controls does not run.
@@ -79,6 +81,12 @@ jobs:
         # and on a pull request into dev. A called workflow sees the caller's event (a
         # push to main or qc/** calling from release.yml), so both cases are also tied to this workflow's own name.
         shard: ${{ fromJSON(((github.event_name == 'push' || github.base_ref == 'dev') && github.workflow == 'Tests') && '["fast"]' || '["fast", "slow", "docs"]') }}
+        # Empty: the version in .python-version. Keep in step with the classifiers in pyproject.toml.
+        python: [""]
+        include:
+          - { shard: fast, python: "3.13" }
+          - { shard: fast, python: "3.14" }
+          - { shard: fast, python: "3.15" }
     # Pinned: ubuntu-latest migrates to Ubuntu 26 from 2026-10-19 (actions/runner-images#14748).
     runs-on: ubuntu-24.04
     steps:
@@ -93,8 +101,10 @@ jobs:
             git log --format='%h %s%n%b' | grep -iE -B2 '\bco-authored-by\b|\bgenerated with\b|🤖' || true
             exit 1
           fi
-      # uv reads .python-version itself; setup-uv has no python-version-file input.
+      # uv reads .python-version itself (setup-uv has no python-version-file input) unless the matrix names one.
       - uses: ./.github/actions/astral-sh/setup-uv
+        with:
+          python-version: ${{ matrix.python }}
       - name: Check the lockfile is current
         run: uv lock --check
       - name: Install (locked)

@@ -33,7 +33,7 @@ metric trades against another, and each numbered marker is a term's characterist
 
 ## Install
 
-`tradespace` requires Python 3.12. Install it from PyPI:
+`tradespace` supports Python 3.12 to 3.15. Install it from PyPI:
 
 ```bash
 pip install tradespace
