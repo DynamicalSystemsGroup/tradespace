@@ -7,6 +7,14 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
+### Changed
+
+- Dependabot runs monthly instead of weekly, and only offers a release once it is 7 days old (30 for a major
+  Python dependency). Every action bump comes in one pull request, instead of one per wrapper directory for a
+  major. Python bumps come in two: the package's runtime libraries, and the tooling. `opensysml` is held at 0.12
+  until the case study moves to 0.13 (#70). The configuration is read from `main`, so it takes effect with this
+  release.
+
 ## [0.2.0] - 2026-12-18
 
 No change to the package's code: what a user installs behaves as in 0.1.0. This release brings a rewritten
