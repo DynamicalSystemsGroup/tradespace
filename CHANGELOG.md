@@ -7,6 +7,13 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- Python 3.13, 3.14 and 3.15 are supported. `requires-python` is now `>=3.12` (it was `>=3.12,<3.13`), with
+  classifiers for each version. The Tests workflow runs the fast shard on each newer version, and the full suite
+  on 3.12, the version in `.python-version`. `tests/test_ci_shards.py` keeps the workflow, the classifiers and
+  `.python-version` in step.
+
 ### Changed
 
 - Dependabot runs monthly instead of weekly, and only offers a release once it is 7 days old (30 for a major

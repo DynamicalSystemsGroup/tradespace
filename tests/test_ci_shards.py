@@ -44,8 +44,35 @@ def test_workflow_runs_on_dispatch_call_pull_requests_to_main_and_pushes_to_dev(
     assert TRIGGERS["push"] == {"branches": ["dev"]}
     assert TRIGGERS["workflow_call"]["inputs"]["windows"]["default"] is False
     assert TRIGGERS["workflow_dispatch"]["inputs"]["windows"]["default"] is True
-    # The required checks on a pull request read `test (fast)`, `test (slow)`, `test (docs)`.
-    assert JOB["name"] == "test (${{ matrix.shard }})"
+    # The required checks on a pull request read `test (fast)`, `test (slow)`, `test (docs)`: a
+    # matrix entry without a Python version keeps the name `test (<shard>)`.
+    assert JOB["name"] == (
+        "${{ matrix.python && format('test (fast, python {0})', matrix.python) "
+        "|| format('test ({0})', matrix.shard) }}"
+    )
+    assert JOB["strategy"]["matrix"]["python"] == [""]
+
+
+def test_the_fast_shard_runs_on_every_supported_python():
+    """The shards run on .python-version, the oldest supported Python; the fast shard also runs
+    on each newer version the classifiers name, and on no other."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    classified = sorted(
+        (
+            c.rsplit(" :: ", 1)[1]
+            for c in project["classifiers"]
+            if re.fullmatch(r"Programming Language :: Python :: 3\.\d+", c)
+        ),
+        key=lambda v: tuple(map(int, v.split("."))),
+    )
+    oldest = (ROOT / ".python-version").read_text(encoding="utf-8").strip()
+    assert classified[0] == oldest
+    assert project["requires-python"] == f">={oldest}"
+    include = JOB["strategy"]["matrix"]["include"]
+    assert all(entry["shard"] == "fast" for entry in include), include
+    assert [entry["python"] for entry in include] == classified[1:]
+    setup = next(s for s in JOB["steps"] if s.get("uses") == "./.github/actions/astral-sh/setup-uv")
+    assert setup["with"]["python-version"] == "${{ matrix.python }}"
 
 
 def test_three_shards_cover_every_software_test():
