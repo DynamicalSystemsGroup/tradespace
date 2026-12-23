@@ -4,7 +4,7 @@ For an analyst fitting a table for the first time.
 
 ## Install
 
-From PyPI, for Python 3.12:
+From PyPI, for Python 3.12–3.15:
 
 ```bash
 pip install tradespace

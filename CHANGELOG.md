@@ -7,6 +7,38 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+The package now installs on Python 3.12 through 3.15; before, it refused anything newer than 3.12. Its code
+and results are unchanged. The rest is upkeep: current versions of the libraries it is tested with, a simpler
+bug form, and fewer, monthly dependency updates for the maintainers.
+
+### Added
+
+- Python 3.13, 3.14 and 3.15 are supported. `requires-python` is now `>=3.12` (it was `>=3.12,<3.13`), with
+  classifiers for each version. The Tests workflow runs the fast shard on each newer version, and the full suite
+  on 3.12, the version in `.python-version`. `tests/test_ci_shards.py` keeps the workflow, the classifiers and
+  `.python-version` in step.
+
+### Changed
+
+- Dependabot runs monthly instead of weekly, and only offers a release once it is 7 days old (30 for a major
+  Python dependency). Every action bump comes in one pull request, instead of one per wrapper directory for a
+  major. Python bumps come in two: the package's runtime libraries, and the tooling. `opensysml` is held at 0.12
+  until the case study moves to 0.13 (#70). The configuration is read from `main`, so it takes effect with this
+  release.
+- The bug form (`.github/ISSUE_TEMPLATE/bug.yml`) covers the whole repository, not only the package: where it
+  happened (the package, the site, the paper, a workflow, a script), what happened and what should have, and how
+  to see it. The version and environment are optional, and asked for at triage on a package report (#67). The
+  bug rows of `.github/ISSUE_ADMISSIBILITY.md` and `CONTRIBUTING.md` say the same.
+- Dependency updates: the actions `checkout` 7.0.1, `deploy-pages` 5.0.1 and `cache` 6.1.0 (#58 to #62), and
+  in `uv.lock` `numpy` 2.5.5, `scikit-learn` 1.10.0, `pandas` 3.1.2, `pytest-xdist` 3.9.0, `ruff` 0.17.8,
+  `mkdocs-material` 9.8.3, `nbconvert` 7.18.0, `mystmd` 1.15.0 and `z3-solver` 5.5.0.0 (#72).
+
+### Fixed
+
+- The 0.2.0 entry said the `controls` job checks `delete_branch_on_merge`; a code owner's local run does (#69).
+
 ## [0.2.0] - 2026-12-18
 
 No change to the package's code: what a user installs behaves as in 0.1.0. This release brings a rewritten
@@ -33,8 +65,8 @@ a written rule). That governance update is why this is 0.2.0 and not 0.1.1.
   `--release`, the release admissibility checks locally, one line each with a verdict; `scripts/release_checks.py
   branches` names a remote branch that is neither long-lived, an open pull request's head, `qc/*` nor the update
   bot's. The branch rule (`GOVERNANCE.md`, "Branches") with the setting `delete_branch_on_merge` declared in
-  `.github/governance.toml` and checked by the `controls` job, and the dry-run step on the code owners' page (WP82,
-  Amendment 3).
+  `.github/governance.toml` and checked by a code owner's local run, and the dry-run step on the code owners' page
+  (WP82, Amendment 3).
 
 ### Changed
 

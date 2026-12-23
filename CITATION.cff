@@ -13,8 +13,8 @@ repository-code: "https://github.com/DynamicalSystemsGroup/tradespace"
 url: "https://dynamicalsystemsgroup.github.io/tradespace/"
 license: MIT
 # Set with pyproject.toml's version by the release package; the date is the release's.
-version: 0.2.0
-date-released: 2026-12-18
+version: 0.3.0
+date-released: 2026-12-23
 keywords:
   - decision analysis
   - trade studies

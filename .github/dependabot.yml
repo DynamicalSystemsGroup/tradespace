@@ -1,9 +1,12 @@
 # Dependency updates arrive as pull requests into dev (the candidates' branch; a pull request into main is
 # judged as a release and fails its admissibility), labelled `dependencies`, Dependabot's default label named
-# here so the pull request checks can read it. Minor and patch bumps arrive as one weekly pull request per
-# ecosystem; a major bump comes on its own. The route is the machine row for a dependency update in
-# .github/PR_ADMISSIBILITY.md and the steps are "Dependency updates" in docs/code-owners.md;
-# tests/test_admissibility.py holds this file to the target, the label and the groups.
+# here so the pull request checks can read it. Monthly, each after a cooldown so a release has time to show its
+# bugs first (GitHub Actions take one cooldown; uv's is longer for a major). Every action bump, major or not, comes
+# in one pull request across the wrapper directories; for uv, the package's runtime libraries come in one pull
+# request, the tooling (tests, lint, docs, paper, the case study) in another, and a major bump of either on its own.
+# The route is the machine row for a dependency update in .github/PR_ADMISSIBILITY.md and the steps are
+# "Dependency updates" in docs/code-owners.md; tests/test_admissibility.py holds this file to the target, the
+# label, the schedule and the groups.
 # The action pins live in two places: the wrappers under .github/actions/ (one directory each, since
 # Dependabot reads a composite action only in a directory named to it) and, for the three actions
 # that cannot be wrapped, the workflows (`/`). tests/test_release_checks.py holds the list to the
@@ -22,20 +25,33 @@ updates:
       - /.github/actions/actions/upload-pages-artifact
       - /.github/actions/astral-sh/setup-uv
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
     target-branch: dev
     labels: ["dependencies"]
     groups:
-      actions-minor-and-patch:
+      actions:
         patterns: ["*"]
-        update-types: ["minor", "patch"]
   - package-ecosystem: uv
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
     target-branch: dev
     labels: ["dependencies"]
+    # opensysml 0.13 changes its interface and the case study's model checks fail on it; held at 0.12 until
+    # the case study moves (#70), whose last step removes this ignore.
+    ignore:
+      - dependency-name: opensysml
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
-      python-minor-and-patch:
+      # The package's own dependencies ([project] dependencies in pyproject.toml).
+      runtime:
+        patterns: ["numpy", "scipy", "sympy", "scikit-learn", "pandas", "matplotlib"]
+        update-types: ["minor", "patch"]
+      tooling:
         patterns: ["*"]
         update-types: ["minor", "patch"]

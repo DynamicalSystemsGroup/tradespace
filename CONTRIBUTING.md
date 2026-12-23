@@ -3,7 +3,8 @@
 ## Start contributing
 
 Search [existing issues](https://github.com/DynamicalSystemsGroup/tradespace/issues) before reporting
-a bug. Include your package version, a minimal example, and expected and actual behavior.
+a bug, in the package, the site, the paper or a workflow. Say what happened, what should have, and how to see it;
+for the package, include its version.
 Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
 
 For a small fix, open a pull request without an issue and ask a maintainer to apply the `small-fix`
@@ -13,7 +14,8 @@ approve the scope before implementing it.
 ### Set up a development checkout
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
-[just](https://just.systems/man/en/packages.html). The package requires Python 3.12.
+[just](https://just.systems/man/en/packages.html). The package supports Python 3.12 to 3.15;
+development uses 3.12, the version in `.python-version`, which uv installs for you.
 Fork the repository on GitHub, then clone your fork, replacing `YOUR-USERNAME`:
 
 ```bash

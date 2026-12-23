@@ -85,7 +85,7 @@ moved to different code after the fact; a SHA cannot, so a compromised action re
 job unseen. An action's pin sits in its wrapper, `.github/actions/<owner>/<action>/action.yml`, one step that a
 workflow calls after its checkout, so a version bump changes no governed workflow; `actions/checkout`,
 `pypa/gh-action-pypi-publish` and `actions/deploy-pages` keep their pins in the workflows (`GOVERNANCE.md`, "The
-secondary rules"). Dependabot (`.github/dependabot.yml`, weekly, for `github-actions` and `uv`) opens a pull request
+secondary rules"). Dependabot (`.github/dependabot.yml`, monthly, for `github-actions` and `uv`) opens a pull request
 that moves a pin and its comment together; read the action's release notes, then merge into `dev`. To move one by
 hand, resolve the new tag with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (follow an annotated tag to its
 commit) and replace both the SHA and the comment. The Release workflow refuses a release while
@@ -104,12 +104,13 @@ update, Dependabot's pull request into `dev`, has no template and no issue: its 
 
 ## Dependency updates
 
-Dependabot (`.github/dependabot.yml`) opens its pull requests against `dev` with the `dependencies` label, weekly:
-one pull request per ecosystem (`github-actions`, `uv`) for that week's minor and patch bumps, and a pull request of
-its own for each major bump. Its description, the release notes, the commits and the compatibility score, stands in
-for the template, and it names no issue; the pull request checks pass it with a notice that quotes its row in
-`.github/PR_ADMISSIBILITY.md`. The Tests workflow runs on it as on any pull request into `dev`: lint and the Linux
-fast shard. When one arrives:
+Dependabot (`.github/dependabot.yml`) opens its pull requests against `dev` with the `dependencies` label, monthly,
+and only for releases at least 7 days old (30 for a major `uv` bump): one pull request for every action bump, one for
+the package's runtime libraries' minor and patch bumps (`numpy`, `scipy`, `sympy`, `scikit-learn`, `pandas`,
+`matplotlib`), one for the tooling's, and a pull request of its own for each major `uv` bump. Its description, the
+release notes, the commits and the compatibility score, stands in for the template, and it names no issue; the pull
+request checks pass it with a notice that quotes its row in `.github/PR_ADMISSIBILITY.md`. The Tests workflow runs
+on it as on any pull request into `dev`: lint and the Linux fast shard. When one arrives:
 
 1. Read the bump: what moved, from which version to which, whether a major moved, and the release notes Dependabot
    quotes (a breaking change named there is read before anything runs).
