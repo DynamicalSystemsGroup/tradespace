@@ -7,7 +7,7 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-22
+## [0.3.0] - 2026-12-23
 
 The package now installs on Python 3.12 through 3.15; before, it refused anything newer than 3.12. Its code
 and results are unchanged. The rest is upkeep: current versions of the libraries it is tested with, a simpler
