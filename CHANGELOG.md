@@ -7,6 +7,12 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
+### Fixed
+
+- Further Reading's "root page" link opened the docs index; it now opens the root page, which carries the paper's
+  abstract. The dependency-update notes say the monthly schedule and the cooldowns govern routine version updates
+  only, not security updates.
+
 ## [0.3.0] - 2026-12-23
 
 The package now installs on Python 3.12 through 3.15; before, it refused anything newer than 3.12. Its code
