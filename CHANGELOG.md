@@ -7,6 +7,12 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
+### Changed
+
+- The slow tests take about 28 minutes on CI instead of 47, and the docs tests 8 instead of 12. Under
+  pytest-xdist each worker now runs its numerical libraries on one thread, and the case study's expensive fits
+  are computed once per run and shared with the other workers (`shared_result` in `tests/conftest.py`).
+
 ### Fixed
 
 - Further Reading's "root page" link opened the docs index; it now opens the root page, which carries the paper's
