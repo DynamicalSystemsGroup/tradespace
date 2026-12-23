@@ -1,6 +1,6 @@
 [project]
 name = "tradespace"
-version = "0.2.0"
+version = "0.3.0"
 description = "Learns the shape of a design trade space from evaluated designs, with estimators that work in scikit-learn pipelines."
 readme = "README.md"
 authors = [{ name = "Michael Zargham" }]
