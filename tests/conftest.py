@@ -112,7 +112,9 @@ def shared_result(tmp_path_factory, worker_id):
         try:
             lock.mkdir()  # atomic on every platform: this worker computes
         except FileExistsError:
-            while not (done.exists() or failed.exists()):
+            # A worker that dies mid-computation writes neither file: after half an hour, compute.
+            deadline = time.monotonic() + 1800
+            while not (done.exists() or failed.exists()) and time.monotonic() < deadline:
                 time.sleep(0.5)
             if done.exists():
                 return pickle.loads(done.read_bytes())
