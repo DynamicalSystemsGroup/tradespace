@@ -42,6 +42,9 @@ suite never waits for a build.
   the tests that build the site or write shared files put in one `xdist_group` so they never run at
   the same time (a concurrent site build broke eight tests once). On this machine's ten cores the
   full suite should take a quarter of its present time, which makes tier 2 verdicts faster too.
+  Each worker runs its numerical libraries on one thread, and a fixture that costs a minute or more
+  goes through `shared_result` (`tests/conftest.py`), which computes it once per run and hands the
+  other workers a pickled copy.
 - **CI in shards.** The Linux workflow splits the suite over two or three jobs when dispatched.
 
 ## Rules

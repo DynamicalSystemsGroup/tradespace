@@ -245,8 +245,9 @@ def test_the_results_file_is_written_deterministically_and_guarded(tmp_path):
 
 
 @pytest.fixture(scope="module")
-def recomputed():
-    return sens.quantities(DATA / "v2")  # the data of record the paper reads (WP23)
+def recomputed(shared_result):
+    # the data of record the paper reads (WP23)
+    return shared_result("sensitivity-v2", lambda: sens.quantities(DATA / "v2"))
 
 
 @pytest.mark.slow
