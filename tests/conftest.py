@@ -22,6 +22,17 @@ import pytest
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 
+# Under pytest-xdist each worker is one process per core, so a numerical library that also starts
+# a thread per core oversubscribes the machine (on a 4-core runner, the case-study fits ran about a
+# third slower). One thread per worker: the variables reach the libraries loaded after this point
+# and the subprocesses a test starts; threadpoolctl (a scikit-learn dependency) limits any loaded.
+if os.environ.get("PYTEST_XDIST_WORKER"):
+    for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ.setdefault(_var, "1")
+    from threadpoolctl import threadpool_limits
+
+    threadpool_limits(1)
+
 PAPER_SWITCH = "HTS_PAPER_TESTS"
 pytest_plugins = ("pytester",)  # tests/test_paper_model.py runs the deselection in a planted tree
 
@@ -76,6 +87,50 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.slow)
             if item.get_closest_marker("xdist_group") is None:
                 item.add_marker(pytest.mark.xdist_group("site"))
+
+
+@pytest.fixture(scope="session")
+def shared_result(tmp_path_factory, worker_id):
+    """``shared_result(key, compute)``: ``compute()`` once per run, not once per worker.
+
+    A module fixture is built afresh in every pytest-xdist worker that runs one of its tests, so a
+    fit taking a minute ran on each of four workers. Here the first worker to ask computes it and
+    pickles it under the run's shared temporary directory; the others wait and unpickle it, so
+    each still gets its own copy, as when it computed one. Without workers, or if the first
+    worker's computation fails, it is computed in place. One key names one computation.
+    """
+    if worker_id == "master":
+        return lambda key, compute: compute()
+    import pickle
+    import time
+
+    root = tmp_path_factory.getbasetemp().parent / "shared-results"
+    root.mkdir(exist_ok=True)
+
+    def get(key, compute):
+        done, failed, lock = (root / f"{key}{ext}" for ext in (".pkl", ".failed", ".lock"))
+        try:
+            lock.mkdir()  # atomic on every platform: this worker computes
+        except FileExistsError:
+            while not (done.exists() or failed.exists()):
+                time.sleep(0.5)
+            if done.exists():
+                return pickle.loads(done.read_bytes())
+            return compute()
+        try:
+            value = compute()
+        except BaseException:
+            failed.touch()
+            raise
+        part = root / f"{key}.{worker_id}.part"
+        try:
+            part.write_bytes(pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL))
+            part.replace(done)  # the waiters see the whole file or none of it
+        except Exception:
+            failed.touch()  # the waiters compute their own
+        return value
+
+    return get
 
 
 @pytest.fixture(scope="session")
