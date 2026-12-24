@@ -19,7 +19,7 @@ DOCS_MODULES = WF["env"]["DOCS_MODULES"].split()
 SLOW_PARTS = [WF["env"][f"SLOW_PART_{k}"].split() for k in (1, 2)]
 SLOW_GATE = WF["jobs"]["slow"]
 SLOW_IF = (
-    "${{ !cancelled() && !((github.event_name == 'push' || github.base_ref == 'dev') && "
+    "${{ always() && !((github.event_name == 'push' || github.base_ref == 'dev') && "
     "github.workflow == 'Tests') }}"
 )
 PAPER_MODULES = {
@@ -115,10 +115,14 @@ def test_the_slow_parts_name_distinct_software_modules():
 
 def test_the_required_slow_check_is_the_gate_over_the_parts():
     """`test (slow)`, a required check on main (.github/governance.toml), is the job that waits on
-    the test matrix and passes only when it passed; it runs wherever the slow parts run."""
+    the test matrix and passes only when it passed; it runs wherever the slow parts run, and a
+    cancelled run turns it red. Skipped (a push to dev, whose head a release pull request shares),
+    it must not carry the required name, since GitHub counts a skipped job as passing: the name
+    comes from a one-entry matrix, which a skipped job leaves unexpanded."""
     declared = tomllib.loads((ROOT / ".github" / "governance.toml").read_text(encoding="utf-8"))
     assert "test (slow)" in repr(declared)
-    assert SLOW_GATE["name"] == "test (slow)"
+    assert SLOW_GATE["name"] == "test (${{ matrix.check }})"
+    assert SLOW_GATE["strategy"]["matrix"] == {"check": ["slow"]}
     assert SLOW_GATE["needs"] == "test"
     assert SLOW_GATE["if"] == SLOW_IF
     (step,) = SLOW_GATE["steps"]

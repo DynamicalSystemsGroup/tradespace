@@ -192,10 +192,16 @@ jobs:
   slow:
     # The required check `test (slow)`: green when the test job's every entry is, the three slow parts
     # among them (a matrix reports one result for all its entries, so a failure in fast or docs turns it
-    # red too). It runs wherever the slow parts run; skipped, it would satisfy no required check.
-    name: test (slow)
+    # red too). It runs wherever the slow parts run, also when the run is cancelled (then red). GitHub
+    # counts a skipped job as passing a required check, and a release pull request's head is dev's tip,
+    # whose push run skips this job; so the name comes from a one-entry matrix, which a skipped job
+    # does not expand: skipped, it is `test (${{ matrix.check }})` and satisfies nothing.
+    name: test (${{ matrix.check }})
     needs: test
-    if: ${{ !cancelled() && !((github.event_name == 'push' || github.base_ref == 'dev') && github.workflow == 'Tests') }}
+    if: ${{ always() && !((github.event_name == 'push' || github.base_ref == 'dev') && github.workflow == 'Tests') }}
+    strategy:
+      matrix:
+        check: [slow]
     runs-on: ubuntu-24.04
     steps:
       - name: Every test job passed, the slow parts among them
