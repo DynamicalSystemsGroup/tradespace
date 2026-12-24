@@ -245,8 +245,9 @@ def test_the_results_file_is_written_deterministically_and_guarded(tmp_path):
 
 
 @pytest.fixture(scope="module")
-def recomputed():
-    return sens.quantities(DATA / "v2")  # the data of record the paper reads (WP23)
+def recomputed(shared_result):
+    # the data of record the paper reads (WP23)
+    return shared_result("sensitivity-v2", lambda: sens.quantities(DATA / "v2"))
 
 
 @pytest.mark.slow
@@ -274,6 +275,9 @@ def test_the_analysis_runs_from_an_empty_stored_results_file(tmp_path, monkeypat
     just computed, so the analysis works when the data carry a metric the stored results do not
     name, and writes a results file whose sentences and numbers are the run's own.
     """
+    # paper/ is on the path once quantities() has run in this process, or another module put it
+    # there at collection; this test imports from it first, so it puts it there itself.
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "paper"))
     import paper_stability as ps
 
     empty = tmp_path / "empty.json"
