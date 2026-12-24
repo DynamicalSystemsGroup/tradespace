@@ -12,6 +12,9 @@ All notable changes to this project are recorded here, in the format of
 - The slow tests take about 28 minutes on CI instead of 47, and the docs tests 8 instead of 12. Under
   pytest-xdist each worker now runs its numerical libraries on one thread, and the case study's expensive fits
   are computed once per run and shared with the other workers (`shared_result` in `tests/conftest.py`).
+- On Linux the slow tests run in three parallel parts, `test (slow-1)` to `test (slow-3)`, balanced by each
+  module's run time; the required check `test (slow)` is now a job that passes when they do. Parts 1 and 2
+  name their modules in `.github/workflows/test.yml`, and part 3 runs every other slow test.
 
 ### Fixed
 

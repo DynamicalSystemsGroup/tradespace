@@ -45,7 +45,10 @@ suite never waits for a build.
   Each worker runs its numerical libraries on one thread, and a fixture that costs a minute or more
   goes through `shared_result` (`tests/conftest.py`), which computes it once per run and hands the
   other workers a pickled copy.
-- **CI in shards.** The Linux workflow splits the suite over two or three jobs when dispatched.
+- **CI in shards.** The Linux workflow splits the suite into fast, slow and docs shards, and the slow
+  shard into three parts balanced by module run time (`SLOW_PART_1`, `SLOW_PART_2` in
+  `.github/workflows/test.yml`; part 3 is every other slow test). The required check `test (slow)` is
+  the job that passes when the parts do.
 
 ## Rules
 

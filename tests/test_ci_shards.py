@@ -16,6 +16,12 @@ RUN = next(s["run"] for s in JOB["steps"] if "pytest" in s.get("run", ""))
 WINDOWS = WF["jobs"]["windows"]
 WINDOWS_RUN = next(s["run"] for s in WINDOWS["steps"] if "pytest" in s.get("run", ""))
 DOCS_MODULES = WF["env"]["DOCS_MODULES"].split()
+SLOW_PARTS = [WF["env"][f"SLOW_PART_{k}"].split() for k in (1, 2)]
+SLOW_GATE = WF["jobs"]["slow"]
+SLOW_IF = (
+    "${{ !cancelled() && !((github.event_name == 'push' || github.base_ref == 'dev') && "
+    "github.workflow == 'Tests') }}"
+)
 PAPER_MODULES = {
     "tests/test_paper.py",
     "tests/test_paper_static_figures.py",
@@ -76,12 +82,16 @@ def test_the_fast_shard_runs_on_every_supported_python():
 
 
 def test_three_shards_cover_every_software_test():
-    assert all(
-        f'"{shard}"' in JOB["strategy"]["matrix"]["shard"] for shard in ("fast", "slow", "docs")
-    )
-    # fast: unmarked; slow: marked, outside the docs modules; docs: marked, inside them.
+    shards = ("fast", "slow-1", "slow-2", "slow-3", "docs")
+    assert all(f'"{shard}"' in JOB["strategy"]["matrix"]["shard"] for shard in shards)
+    # fast: unmarked; slow: marked, outside the docs modules, in three parts; docs: marked, inside
+    # them. Parts 1 and 2 name their modules; part 3 ignores those and the docs modules.
     assert 'fast) uv run pytest $opts -m "not slow and not paper" ;;' in RUN
-    assert 'uv run pytest $opts -m "slow and not paper" $ignores ;;' in RUN
+    assert 'slow-1) uv run pytest $opts -m "slow and not paper" $SLOW_PART_1 ;;' in RUN
+    assert 'slow-2) uv run pytest $opts -m "slow and not paper" $SLOW_PART_2 ;;' in RUN
+    part3 = RUN.split("slow-3)", 1)[1].split(";;", 1)[0]
+    assert "for m in $DOCS_MODULES $SLOW_PART_1 $SLOW_PART_2;" in part3
+    assert 'uv run pytest $opts -m "slow and not paper" $ignores' in part3
     assert "--ignore=$m" in RUN
     docs = RUN.split("docs)", 1)[1].split(";;", 1)[0]
     assert 'uv run pytest -q -m "slow and not paper and xdist_group" $DOCS_MODULES' in docs
@@ -91,6 +101,33 @@ def test_three_shards_cover_every_software_test():
         assert commands and all("not paper" in c for c in commands), commands
     assert "--deselect" not in RUN and "-k " not in RUN
     assert "--dist loadgroup" in RUN
+
+
+def test_the_slow_parts_name_distinct_software_modules():
+    """Parts 1 and 2 name modules that exist, once each, outside the docs and paper modules; part 3
+    takes the rest, so the three parts together are the slow shard."""
+    named = [m for part in SLOW_PARTS for m in part]
+    assert all(SLOW_PARTS) and len(named) == len(set(named)), SLOW_PARTS
+    for m in named:
+        assert (ROOT / m).is_file(), m
+        assert m not in DOCS_MODULES and m not in PAPER_MODULES, m
+
+
+def test_the_required_slow_check_is_the_gate_over_the_parts():
+    """`test (slow)`, a required check on main (.github/governance.toml), is the job that waits on
+    the test matrix and passes only when it passed; it runs wherever the slow parts run."""
+    declared = tomllib.loads((ROOT / ".github" / "governance.toml").read_text(encoding="utf-8"))
+    assert "test (slow)" in repr(declared)
+    assert SLOW_GATE["name"] == "test (slow)"
+    assert SLOW_GATE["needs"] == "test"
+    assert SLOW_GATE["if"] == SLOW_IF
+    (step,) = SLOW_GATE["steps"]
+    assert step["env"] == {"RESULT": "${{ needs.test.result }}"}
+    assert 'test "$RESULT" = success' in step["run"]
+    # The parts run exactly where the gate does: the matrix's fast-only case is the gate's negation.
+    into_dev = "(github.event_name == 'push' || github.base_ref == 'dev')"
+    assert f"{into_dev} && github.workflow == 'Tests'" in JOB["strategy"]["matrix"]["shard"]
+    assert f"!({into_dev} && github.workflow == 'Tests')" in SLOW_IF
 
 
 def test_docs_modules_exist_and_hold_no_paper_module():
@@ -126,7 +163,7 @@ def test_a_push_to_dev_and_a_pull_request_into_dev_run_the_fast_shard_alone():
     # dry run found the release's test job reduced to the fast shard without it).
     into_dev = "(github.event_name == 'push' || github.base_ref == 'dev')"
     on_push = f"""({into_dev} && github.workflow == 'Tests') && '["fast"]'"""
-    otherwise = """|| '["fast", "slow", "docs"]'"""
+    otherwise = """|| '["fast", "slow-1", "slow-2", "slow-3", "docs"]'"""
     assert JOB["strategy"]["matrix"]["shard"] == f"${{{{ fromJSON({on_push} {otherwise}) }}}}"
 
 
