@@ -30,9 +30,9 @@ posix_binary = pytest.mark.skipif(
 )
 
 
-def make_archive(path, payload=b"#!/bin/sh\necho 'sysmlv2 0.12.0'\n"):
+def make_archive(path, payload=b"#!/bin/sh\necho 'sysmlv2 0.14.0'\n"):
     with tarfile.open(path, "w:gz") as tar:
-        info = tarfile.TarInfo("sysmlv2-0.12.0/sysmlv2")
+        info = tarfile.TarInfo("sysmlv2-0.14.0/sysmlv2")
         info.size = len(payload)
         tar.addfile(info, io.BytesIO(payload))
     return path
@@ -269,7 +269,7 @@ def test_cli_fetch_archive(pinned, capsys):
 def test_pin_line_per_platform(triple):
     pin = toolkit.load_pin()
     assert toolkit.pin_line(triple) == (
-        f"Open-MBEE/sysml-toolkit v0.12.0 {pin['toolkit']['assets'][triple]['name']}"
+        f"Open-MBEE/sysml-toolkit v0.14.0 {pin['toolkit']['assets'][triple]['name']}"
     )
 
 
@@ -277,16 +277,16 @@ def test_pin_subcommand_uses_the_running_platform(monkeypatch, capsys):
     monkeypatch.setattr(toolkit, "platform_triple", lambda *a, **k: TRIPLE)
     assert toolkit.main(["pin"]) == 0
     assert capsys.readouterr().out.strip() == (
-        "Open-MBEE/sysml-toolkit v0.12.0 sysmlv2-0.12.0-x86_64-unknown-linux-gnu.tar.gz"
+        "Open-MBEE/sysml-toolkit v0.14.0 sysmlv2-0.14.0-x86_64-unknown-linux-gnu.tar.gz"
     )
 
 
 def test_the_pinned_values_are_unchanged():
     t = toolkit.load_pin()["toolkit"]["assets"][TRIPLE]
-    assert t["sha256"] == "0f17df5c0eefbfc1715e98a30c533476a7323c2d20145065589fbf7d2227d497"
-    assert t["size"] == 6300846
+    assert t["sha256"] == "60d8033531c5a5e5ca96288a378cae18711251c74c7dd60fed7227b83cad665b"
+    assert t["size"] == 6364271
     assert toolkit.asset_url(toolkit.load_pin(), t["name"]) == (
-        "https://github.com/Open-MBEE/sysml-toolkit/releases/download/v0.12.0/" + t["name"]
+        "https://github.com/Open-MBEE/sysml-toolkit/releases/download/v0.14.0/" + t["name"]
     )
 
 

@@ -53,44 +53,44 @@ PKG = "CubesatTradeSpace::"
 REQUIREMENT_USAGE_KINDS = frozenset({"SatisfyRequirementUsage", "VerifyRequirementUsage"})
 BEGIN, END = "<!-- probes:begin -->", "<!-- probes:end -->"
 
-TOOLKIT_VERSION = "v0.12.0"
+TOOLKIT_VERSION = "v0.14.0"
 TOOLKIT_REPO = "Open-MBEE/sysml-toolkit"
-# Release v0.12.0 as published on 2026-11-08T23:27:14Z: asset name -> (size in bytes, sha256 published
+# Release v0.14.0 as published on 2026-12-16T01:19:21Z: asset name -> (size in bytes, sha256 published
 # with the asset). Recorded, not downloaded; ``SHA256SUMS`` is itself an asset (869 bytes).
 RELEASE_ASSETS = {
-    "SHA256SUMS": (869, "aec6b4244b265e06675c57e2e2170489fbd49fa9a5cd9afa3af92c2f8680bfc9"),
-    "SIZES.md": (669, "d16665390c129646bfad88cf3b9561d4211d1b8a8aeb5f932a4605002466989f"),
-    "sysml-wasm-0.12.0.tgz": (
-        16049331,
-        "1c905c0edfcd3abaf23a82a71e770a52d2cef69a9b06f4e6ad7e49a4aaea08f2",
+    "SHA256SUMS": (869, "78896f70cd550ce5942f319051be19939606ee95b081c307a05289145e252718"),
+    "SIZES.md": (669, "22a28408140d24fa38317634f70790e34a86f7408cc1b9965e0cdc752eae3e0c"),
+    "sysml-wasm-0.14.0.tgz": (
+        16204216,
+        "f9f35a0d5d4be274c9963450d2744d7ea54d05fccfd96b36b6e4f353add1a986",
     ),
-    "sysmlv2-0.12.0-aarch64-apple-darwin.tar.gz": (
-        5593394,
-        "d2a2208e8b9ffbd570176d6122bfabf494e3344e67f65b9a87e8889c56238195",
+    "sysmlv2-0.14.0-aarch64-apple-darwin.tar.gz": (
+        5658261,
+        "d438e49c95f68aa83456287c21449a1f271f8f5a86f030b81745ea7c372a2496",
     ),
-    "sysmlv2-0.12.0-aarch64-unknown-linux-gnu.tar.gz": (
-        5905427,
-        "21b1dfad0ea82b0dd379a988276c91e07256ee1958af38fdb81e25ae0a3c724a",
+    "sysmlv2-0.14.0-aarch64-unknown-linux-gnu.tar.gz": (
+        5967566,
+        "bf70f970d8544df52121d70c6c2fce452347da7a0c3e0c1420aad169f2815da7",
     ),
-    "sysmlv2-0.12.0-aarch64-unknown-linux-musl.tar.gz": (
-        5844612,
-        "10f43f21a7899de1c8698797c11d05b1fdbe3bfeec48898e6c2555ffb514bf70",
+    "sysmlv2-0.14.0-aarch64-unknown-linux-musl.tar.gz": (
+        5908696,
+        "632505eb3db9eac373929623581b6ffdfb18d5c9bd9d6f7bf3c8c332c09df249",
     ),
-    "sysmlv2-0.12.0-x86_64-apple-darwin.tar.gz": (
-        6055486,
-        "2a89c4ef1bb33fd5bf5bcf3f7430f9a1f4029f1981480152e307709ffe4b41c8",
+    "sysmlv2-0.14.0-x86_64-apple-darwin.tar.gz": (
+        6119797,
+        "bc8112e8cecb812b6135ef2bd1798a110c04347c017da1193d80c410c237295d",
     ),
-    "sysmlv2-0.12.0-x86_64-pc-windows-msvc.zip": (
-        5972068,
-        "a9f0daca2cb7697447fc77e59d4eaded37a55fa195181e0d722794a8182c3971",
+    "sysmlv2-0.14.0-x86_64-pc-windows-msvc.zip": (
+        6032138,
+        "22f187ee6787e39c199d2c047cd91b6d2998a05c65858807499cf6dafb59dcba",
     ),
-    "sysmlv2-0.12.0-x86_64-unknown-linux-gnu.tar.gz": (
-        6300846,
-        "0f17df5c0eefbfc1715e98a30c533476a7323c2d20145065589fbf7d2227d497",
+    "sysmlv2-0.14.0-x86_64-unknown-linux-gnu.tar.gz": (
+        6364271,
+        "60d8033531c5a5e5ca96288a378cae18711251c74c7dd60fed7227b83cad665b",
     ),
-    "sysmlv2-0.12.0-x86_64-unknown-linux-musl.tar.gz": (
-        6379052,
-        "c84bb9cd0b79e67c4819d8646bc4e5123211b8c0922770a17fdf9a65ab26fd68",
+    "sysmlv2-0.14.0-x86_64-unknown-linux-musl.tar.gz": (
+        6442580,
+        "ed44b540197ed6fb9aa75fb144ece7f04f47ff6827fc057311a87a28c0df1643",
     ),
 }
 
@@ -1078,7 +1078,7 @@ def toolkit_local() -> dict:
 
 def probe_toolkit(network: bool = False) -> dict:
     triples = sorted(
-        n.split("0.12.0-")[1].split(".")[0] for n in RELEASE_ASSETS if n.startswith("sysmlv2-")
+        n.split("0.14.0-")[1].split(".")[0] for n in RELEASE_ASSETS if n.startswith("sysmlv2-")
     )
     facts = {
         "prebuilt_binary_targets": triples,
@@ -1098,7 +1098,7 @@ def probe_toolkit(network: bool = False) -> dict:
     result = finish(
         "toolkit",
         facts,
-        "v0.12.0 publishes prebuilt archives for seven targets (aarch64 and x86_64 apple-darwin, "
+        "v0.14.0 publishes prebuilt archives for seven targets (aarch64 and x86_64 apple-darwin, "
         "linux gnu and musl for both, x86_64 windows) with a SHA256SUMS asset and a sha256 digest on every asset; "
         "it is not on PyPI; check, lint --format json and verify --solve run from a source build in "
         "about a minute, need a standard-library directory (--lib) and z3 on PATH, and read "
