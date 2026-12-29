@@ -110,7 +110,9 @@ the package's runtime libraries' minor and patch bumps (`numpy`, `scipy`, `sympy
 `matplotlib`), one for the tooling's, and a pull request of its own for each major `uv` bump. Its description, the
 release notes, the commits and the compatibility score, stands in for the template, and it names no issue; the pull
 request checks pass it with a notice that quotes its row in `.github/PR_ADMISSIBILITY.md`. The Tests workflow runs
-on it as on any pull request into `dev`: lint and the Linux fast shard. When one arrives:
+on it as on any pull request into `dev`: lint and the Linux fast shard. The schedule, the cooldown and the groups
+govern routine version updates only; a Dependabot security update, where the repository's settings enable them,
+opens when its advisory is published. When one arrives:
 
 1. Read the bump: what moved, from which version to which, whether a major moved, and the release notes Dependabot
    quotes (a breaking change named there is read before anything runs).

@@ -4,6 +4,7 @@
 # bugs first (GitHub Actions take one cooldown; uv's is longer for a major). Every action bump, major or not, comes
 # in one pull request across the wrapper directories; for uv, the package's runtime libraries come in one pull
 # request, the tooling (tests, lint, docs, paper, the case study) in another, and a major bump of either on its own.
+# The schedule, the cooldowns and the groups govern routine version updates only, not security updates.
 # The route is the machine row for a dependency update in .github/PR_ADMISSIBILITY.md and the steps are
 # "Dependency updates" in docs/code-owners.md; tests/test_admissibility.py holds this file to the target, the
 # label, the schedule and the groups.

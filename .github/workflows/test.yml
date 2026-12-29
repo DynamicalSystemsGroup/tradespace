@@ -2,7 +2,9 @@ name: Tests
 
 # The software's suite (the paper's tests run in paper.yml on the paper branch and are deselected here:
 # every shard says `not paper` and the paper switch is never set). Runs on pull requests into main (the
-# required checks `test (fast)`, `test (slow)`, `test (docs)`), when release.yml calls it (Linux only), and
+# required checks `test (fast)`, `test (slow)`, `test (docs)`; on Linux the slow shard runs in three parts,
+# `test (slow-1)` to `test (slow-3)`, and the job `test (slow)` passes when they do), when release.yml calls
+# it (Linux only), and
 # on manual dispatch (Linux and, by default, Windows). A push to dev runs lint and the Linux fast shard
 # only (WP67, the external review of 2026-11-16), and so does every pull request into dev, a person's or
 # Dependabot's (WP82, Amendment 4). Windows never runs on a pull request or a push.
@@ -38,6 +40,12 @@ env:
   DOCS_MODULES: >-
     tests/test_site.py tests/test_build_generated.py tests/test_docs.py tests/test_narrative.py
     tests/test_paper_slot.py tests/test_site_metadata.py
+  # The slow shard's parts on Linux, balanced by each module's serial run time (#84): parts 1 and 2
+  # run the modules named here; part 3 runs every other slow test, so a new module lands in part 3
+  # and none is dropped. The tests that share a fit (shared_result in tests/conftest.py) are in one
+  # module, so each fit is still computed once per part.
+  SLOW_PART_1: tests/test_case.py tests/test_soft_fit.py
+  SLOW_PART_2: tests/test_sensitivity.py tests/test_k_terms_case.py tests/test_v2_data.py
 
 jobs:
   controls:
@@ -80,7 +88,7 @@ jobs:
         # Every shard on a pull request into main, a call or a dispatch; the fast shard alone on a push to dev
         # and on a pull request into dev. A called workflow sees the caller's event (a
         # push to main or qc/** calling from release.yml), so both cases are also tied to this workflow's own name.
-        shard: ${{ fromJSON(((github.event_name == 'push' || github.base_ref == 'dev') && github.workflow == 'Tests') && '["fast"]' || '["fast", "slow", "docs"]') }}
+        shard: ${{ fromJSON(((github.event_name == 'push' || github.base_ref == 'dev') && github.workflow == 'Tests') && '["fast"]' || '["fast", "slow-1", "slow-2", "slow-3", "docs"]') }}
         # Empty: the version in .python-version. Keep in step with the classifiers in pyproject.toml.
         python: [""]
         include:
@@ -169,15 +177,39 @@ jobs:
           opts="-q -n auto --dist loadgroup"
           case "$SHARD" in
             fast) uv run pytest $opts -m "not slow and not paper" ;;
-            slow)
+            slow-1) uv run pytest $opts -m "slow and not paper" $SLOW_PART_1 ;;
+            slow-2) uv run pytest $opts -m "slow and not paper" $SLOW_PART_2 ;;
+            slow-3)
               ignores=""
-              for m in $DOCS_MODULES; do ignores="$ignores --ignore=$m"; done
+              for m in $DOCS_MODULES $SLOW_PART_1 $SLOW_PART_2; do ignores="$ignores --ignore=$m"; done
               uv run pytest $opts -m "slow and not paper" $ignores ;;
             # One process shares the assembled site across layout and metadata tests.
             docs)
               uv run pytest -q -m "slow and not paper and xdist_group" $DOCS_MODULES
               uv run pytest $opts -m "slow and not paper and not xdist_group" $DOCS_MODULES ;;
           esac
+
+  slow:
+    # The required check `test (slow)`: green when the test job's every entry is, the three slow parts
+    # among them (a matrix reports one result for all its entries, so a failure in fast or docs turns it
+    # red too). It runs wherever the slow parts run, also when the run is cancelled (then red). GitHub
+    # counts a skipped job as passing a required check, and a release pull request's head is dev's tip,
+    # whose push run skips this job; so the name comes from a one-entry matrix, which a skipped job
+    # does not expand: skipped, it is `test (${{ matrix.check }})` and satisfies nothing.
+    name: test (${{ matrix.check }})
+    needs: test
+    if: ${{ always() && !((github.event_name == 'push' || github.base_ref == 'dev') && github.workflow == 'Tests') }}
+    strategy:
+      matrix:
+        check: [slow]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every test job passed, the slow parts among them
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          echo "test jobs: $RESULT"
+          test "$RESULT" = success
 
   windows:
     name: windows (${{ matrix.shard }})
