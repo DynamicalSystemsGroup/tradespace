@@ -3651,7 +3651,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 case = [
-    { name = "opensysml", specifier = ">=0.12.1" },
+    { name = "opensysml", specifier = ">=0.14.1" },
     { name = "z3-solver", specifier = ">=4.13" },
 ]
 dev = [

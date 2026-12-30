@@ -46,11 +46,14 @@ HERE = pathlib.Path(__file__).resolve().parent
 MODEL_PATH = HERE.parent / "cubesat_tradespace.sysml"
 RECORD_PATH = HERE / "probes" / "probe-record.md"
 PKG = "CubesatTradeSpace::"
-# The type names under which the client's ``query`` returns a requirement usage (a ``satisfy`` or a
-# ``verify requirement`` statement): opensysml 0.12.1 types both ``SatisfyRequirementUsage``; its
-# ``develop`` branch types a ``verify requirement`` ``VerifyRequirementUsage`` (the external review
-# of 2026-11-16, finding 7). Every match of the type in this repository tests membership here.
-REQUIREMENT_USAGE_KINDS = frozenset({"SatisfyRequirementUsage", "VerifyRequirementUsage"})
+# The type names under which the client's ``query`` returns a requirement usage: a ``satisfy``
+# statement is a ``SatisfyRequirementUsage`` and a ``verify requirement`` statement a
+# ``RequirementUsage`` typed by its requirement def (opensysml 0.14.1; 0.12.1 typed both
+# ``SatisfyRequirementUsage``, and ``VerifyRequirementUsage`` is not a metaclass the library
+# declares, so asking for it is refused). Every match of the type in this repository tests
+# membership here.
+SATISFY_KIND = "SatisfyRequirementUsage"
+REQUIREMENT_USAGE_KINDS = frozenset({SATISFY_KIND, "RequirementUsage"})
 BEGIN, END = "<!-- probes:begin -->", "<!-- probes:end -->"
 
 TOOLKIT_VERSION = "v0.14.0"
@@ -94,7 +97,7 @@ RELEASE_ASSETS = {
     ),
 }
 
-# Recorded facts: what each probe observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64 with
+# Recorded facts: what each probe observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64 with
 # z3 on PATH. A probe is ok when its observed facts equal these.
 EXPECTED: dict[str, dict] = {
     "cross_source_import": {
@@ -207,7 +210,7 @@ EXPECTED: dict[str, dict] = {
         "record_definition": ["Records", "Records::CostRun"],
         "sweep_records": [3, ["sweep"]],
         "provenance_has_timestamp": True,
-        "provenance_tool": ["v0.12.1"],
+        "provenance_tool": ["v0.14.1"],
         "record_returns_run": True,
         "runs_reproducible": True,
         "run_i_independent_of_n": True,
@@ -945,7 +948,7 @@ def probe_query_blind_spots() -> dict:
     m = connection().load_from_content(_QUERY)
     q = m.query(scope=["Q"])
     kinds = Counter(x.type for x in q)
-    unnamed = sorted(x.id for x in q if x.type in REQUIREMENT_USAGE_KINDS | {"ConnectionUsage"})
+    unnamed = sorted(x.id for x in q if x.type in (SATISFY_KIND, "ConnectionUsage"))
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         api = json.loads(m.to_api_json().content)
@@ -954,12 +957,12 @@ def probe_query_blind_spots() -> dict:
         "load_errors": len(errors_of(m)),
         "duplicate_member_warnings": sum("Duplicate of" in d for d in diag_lines(m)) > 0,
         "query_sees_satisfy_and_connection": [
-            sum(kinds[k] for k in REQUIREMENT_USAGE_KINDS),
+            kinds[SATISFY_KIND],
             kinds["ConnectionUsage"],
         ],
         "unnamed_ids_use_at_numbers": all("::@" in i for i in unnamed) and len(unnamed) == 3,
         "api_json_lists_them_too": [
-            sum(api_kinds[k] for k in REQUIREMENT_USAGE_KINDS),
+            api_kinds[SATISFY_KIND],
             api_kinds["ConnectionUsage"],
         ],
         "api_json_with_duplicate_members_ok": len(api) > 0,
@@ -969,7 +972,7 @@ def probe_query_blind_spots() -> dict:
     return finish(
         "query_blind_spots",
         facts,
-        "at 0.12.1 query sees the unnamed satisfy and connection usages (ids Q::@n) and to_api_json "
+        "query sees the unnamed satisfy and connection usages (ids Q::@n) and to_api_json "
         "loads and serializes a package with duplicate-name and doubly redefined members; to_api_json "
         "raises ExperimentalFeatureWarning, so the form is not a stable interface.",
         {"kinds": dict(kinds), "unnamed": unnamed},
@@ -1100,8 +1103,8 @@ def probe_toolkit(network: bool = False) -> dict:
         facts,
         "v0.14.0 publishes prebuilt archives for seven targets (aarch64 and x86_64 apple-darwin, "
         "linux gnu and musl for both, x86_64 windows) with a SHA256SUMS asset and a sha256 digest on every asset; "
-        "it is not on PyPI; check, lint --format json and verify --solve run from a source build in "
-        "about a minute, need a standard-library directory (--lib) and z3 on PATH, and read "
+        "it is not on PyPI; check, lint --format json and verify --solve run from the prebuilt archive "
+        "(or a source build), need a standard-library directory (--lib) and z3 on PATH, and read "
         "usage-level assert constraints (see the record).",
         evidence,
     )

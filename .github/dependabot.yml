@@ -43,11 +43,6 @@ updates:
       semver-major-days: 30
     target-branch: dev
     labels: ["dependencies"]
-    # opensysml 0.13 changes its interface and the case study's model checks fail on it; held at 0.12 until
-    # the case study moves (#70), whose last step removes this ignore.
-    ignore:
-      - dependency-name: opensysml
-        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       # The package's own dependencies ([project] dependencies in pyproject.toml).
       runtime:

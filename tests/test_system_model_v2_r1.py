@@ -127,13 +127,14 @@ def _kinds(model, kind):
 
 
 def _verified(model) -> dict[str, set[str]]:
-    """The requirements each verification def verifies, by the def's name, read by ``query``; a
-    ``verify requirement`` comes back under either name in ``REQUIREMENT_USAGE_KINDS``."""
+    """The requirements each verification def verifies, by the def's name, read by ``query``: the
+    requirement usages in the def (``REQUIREMENT_USAGE_KINDS``) that are typed by a requirement
+    def. The objective that holds them is a requirement usage with no type."""
     out = {}
     for name in _kinds(model, "VerificationCaseDefinition"):
         found = set()
         for q in model.query(scope=[f"{P}::{name}"]):
-            if q.properties.get("@type") in REQUIREMENT_USAGE_KINDS:
+            if q.properties.get("@type") in REQUIREMENT_USAGE_KINDS and q.properties.get("type"):
                 found.add(q.properties["type"].split("::")[-1])
         out[name] = found
     return out
@@ -153,8 +154,8 @@ def _requirement_usages(model, scope: str) -> list:
 class _PlantedQuery:
     """A stand-in for the client's ``query`` surface: one verification def ``Check`` holding one
     requirement usage per type name in ``kinds``, each typed by the requirement def ``Light``. The
-    pinned client (0.12.1) types a ``verify requirement`` ``SatisfyRequirementUsage`` only, so the
-    second name cannot be planted through a loaded model."""
+    client types a ``verify requirement`` ``RequirementUsage`` only, so the other name cannot be
+    planted through a loaded model."""
 
     def __init__(self, kinds):
         check = f"{P}::Check"

@@ -15,6 +15,12 @@ All notable changes to this project are recorded here, in the format of
 - On Linux the slow tests run in three parallel parts, `test (slow-1)` to `test (slow-3)`, balanced by each
   module's run time; the required check `test (slow)` is now a job that passes when they do. Parts 1 and 2
   name their modules in `.github/workflows/test.yml`, and part 3 runs every other slow test.
+- The case study's model checking runs on `opensysml` 0.14.1 (it was 0.12.1; the `case` group now asks for
+  `opensysml>=0.14.1`) and on sysml-toolkit v0.14.0 with the standard library of OpenSysML v0.14.1 (it was v0.12.0
+  and v0.12.1). The model, its views, its coverage tables and the dataset are unchanged. The readers of the
+  client's API JSON follow its new form: a tuple is a chain of pairs, a `satisfy` names its requirement usage
+  under `references`, and a `verify requirement` is a `RequirementUsage`. Dependabot offers `opensysml` updates
+  again.
 
 ### Fixed
 
