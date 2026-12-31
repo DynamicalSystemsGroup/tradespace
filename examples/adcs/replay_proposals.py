@@ -42,9 +42,9 @@ def replay(data=DATA):
     if not predictions.index.is_unique:
         raise ValueError("duplicate prediction ID")
     chosen = rank(predictions)
-    pd.testing.assert_frame_equal(
-        chosen[[*CONFIG_NAMES, *PREDICTED]], predictions[[*CONFIG_NAMES, *PREDICTED]]
-    )
+    config = chosen[list(CONFIG_NAMES)]
+    pd.testing.assert_frame_equal(config, predictions[list(CONFIG_NAMES)], check_exact=True)
+    pd.testing.assert_frame_equal(chosen[PREDICTED], predictions[PREDICTED])
     np.testing.assert_allclose(chosen.distance, predictions.distance_to_target)
 
     primary = pd.read_csv(data / "adcs_designs_cubesat_gains.csv")
@@ -62,7 +62,7 @@ def replay(data=DATA):
     if not checks.index.is_unique:
         raise ValueError("duplicate measurement ID")
     measured = checks.loc[chosen.index]
-    pd.testing.assert_frame_equal(chosen[list(CONFIG_NAMES)], measured[list(CONFIG_NAMES)])
+    pd.testing.assert_frame_equal(config, measured[list(CONFIG_NAMES)], check_exact=True)
     actual = chart.transform(measured[list(METRICS)].to_numpy())
     error = actual - chosen[PREDICTED].to_numpy()
     out = chosen[["distance"]].copy()

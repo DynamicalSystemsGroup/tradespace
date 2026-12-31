@@ -35,16 +35,17 @@ def test_decision_table():
         ) in guide
 
 
-def test_joins_by_id_and_checks_configuration(tmp_path):
+@pytest.mark.parametrize("field, difference", [("fleet_size", 1), ("battery_wh", 0.0001)])
+def test_joins_by_id_and_checks_configuration(tmp_path, field, difference):
     for source in DATA.glob("*.csv"):
         copyfile(source, tmp_path / source.name)
     path = tmp_path / "check_designs_cubesat.csv"
     checks = pd.read_csv(path).iloc[::-1]
     checks.to_csv(path, index=False)
     pd.testing.assert_frame_equal(replay(tmp_path), replay())
-    checks.loc[checks.design_id == 1004, "fleet_size"] += 1
+    checks.loc[checks.design_id == 1004, field] += difference
     checks.to_csv(path, index=False)
-    with pytest.raises(AssertionError, match="fleet_size"):
+    with pytest.raises(AssertionError, match=field):
         replay(tmp_path)
 
 
