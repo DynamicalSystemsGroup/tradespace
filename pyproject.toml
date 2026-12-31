@@ -49,7 +49,7 @@ dev = [
 docs = ["mkdocs-material>=9.5", "mkdocs-jupyter>=0.24", "mkdocstrings[python]>=0.26", "mkdocs-bibtex>=2.16"]
 notebooks = ["jupyter>=1.0", "nbconvert>=7"]
 paper = ["mystmd>=1.9", "ipykernel>=6", "nbclient>=0.10"]
-case = ["opensysml>=0.12.1", "z3-solver>=4.13"]
+case = ["opensysml>=0.14.1", "z3-solver>=4.13"]
 
 [tool.uv]
 default-groups = ["dev", "case", "docs", "paper"]

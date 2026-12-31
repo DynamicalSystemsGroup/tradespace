@@ -2258,16 +2258,16 @@ wheels = [
 
 [[package]]
 name = "opensysml"
-version = "0.12.1"
+version = "0.14.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "grpcio" },
     { name = "protobuf" },
     { name = "sigstore" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c9/12/a9bbbc9facff3acc2d59034320c1d3ac1d0c4ee3a7ce651d60ebf192d399/opensysml-0.12.1.tar.gz", hash = "sha256:687380c4b7fa20aa133a7ffddf7a6467a4398b6ece464ad1583dc88f49fab4db", size = 480670, upload-time = "2026-11-06T04:09:55.025Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/58/e1/5ecc17732d7e3598cf62637cbdda7032c476dc163087e121e8f5aca71ad4/opensysml-0.14.1.tar.gz", hash = "sha256:087750446d894c92691c3862110ed52acbd361481dc1ce7ca35b5625dfb1bf16", size = 565412, upload-time = "2026-12-22T03:47:03.033Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a6/da/5c5929d1709140561ebf88da025d70a04f405fa4aafe73ec7e61952d1d95/opensysml-0.12.1-py3-none-any.whl", hash = "sha256:142cab942281aeb6f8badbc852ea2ab8d80a112eeadc0a0e80650d772e9c5bed", size = 267111, upload-time = "2026-11-06T04:09:53.299Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/f5/f868ff7309d627ff1a8b3e6fda0c50868da7b6a79c3692941fe22687d66b/opensysml-0.14.1-py3-none-any.whl", hash = "sha256:5d4ce0fd6819d8ab7e4cd567d7e9d9f33c103bdbe4d71958b760769650abbf59", size = 315080, upload-time = "2026-12-22T03:47:01.399Z" },
 ]
 
 [[package]]
@@ -3651,7 +3651,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 case = [
-    { name = "opensysml", specifier = ">=0.12.1" },
+    { name = "opensysml", specifier = ">=0.14.1" },
     { name = "z3-solver", specifier = ">=4.13" },
 ]
 dev = [

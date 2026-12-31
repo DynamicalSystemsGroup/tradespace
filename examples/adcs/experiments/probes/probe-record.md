@@ -1,7 +1,7 @@
 # Probe record: what the SysML runtime and the model-checking toolkit do
 
-Observed at opensysml 0.12.1 (runtime `v0.12.1`) / toolkit v0.12.0 on darwin-arm64 (z3 on `PATH`),
-2026-11-08, against the live runtime. Eleven probes, each a function in `../probes.py`; `run_all()`
+Observed at opensysml 0.14.1 (runtime `v0.14.1`) / toolkit v0.14.0 on darwin-x86_64 (z3 on `PATH`),
+2026-12-28, against the live runtime (first recorded at 0.12.1 / v0.12.0 on darwin-arm64, 2026-11-08). Eleven probes, each a function in `../probes.py`; `run_all()`
 re-runs them and compares each observed fact set with the recorded one (`EXPECTED` at the top of the
 file), so a changed behaviour of the runtime or the toolkit fails by probe name. The pitfalls of
 `work-packages/build-notes/opensysml-usage.md` (`git show 4a76229:work-packages/build-notes/opensysml-usage.md`) were found at 0.9.0; each is re-checked below.
@@ -13,17 +13,17 @@ Run: `uv run python examples/adcs/experiments/probes.py [--write] [--network] [-
 <!-- probes:begin -->
 | probe | recorded result holds | observation |
 |---|---|---|
-| `cross_source_import` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: an import across separately loaded sources resolves only through parse_sources (paths or named inline documents, any order); load and load_from_content see one source; concatenation still works; every import needs an explicit visibility. |
-| `false_assert_satisfy` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: a false assert satisfy loads with no diagnostic, also under strict=True; only verify_satisfaction (holds False, strength witnessed) and satisfied() (False) show it. |
-| `satisfy_target_kinds` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: satisfy accepts a requirement usage (named, or declared inline) and refuses a requirement definition and a part usage as target ('satisfy target must be a requirement usage'); verify_requirement takes a requirement definition with a subject. |
-| `verify_requirement_satisfaction` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: on the frozen baseline (13.2914 kg) a 20 kg mass-budget requirement holds (engine run, strength observed) and a 5 kg control is violated (witnessed); verify_satisfaction returns one verdict per satisfy and assert satisfy; an in-parameter takes a Quantity from eval, a plain number is refused as a type mismatch; the model's own constraint usages evaluate per configuration (slew energy 0.5 Wh passes, 50 Wh fails). |
-| `holds_and_exclusion` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: holds on a claim that invokes a calc def is undecided on every engine ('invocation not translatable'); the smt engine answers no constraint claim (it answers schedules); the solve engine (needs z3) proves claims restated over scalar features (strength proved, witness when violated), including range-bounded ones; a region of the design space or a model variant is excluded before simulation when the conjunction of its range and the feasibility condition is unsatisfiable (proved); the battery and slew-momentum regions classify as exclude, all_feasible and mixed. |
-| `analysis_and_sweep` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: run_analysis binds in parameters by name or position and fails on a missing one; run_sweep grids are inclusive with a step and first-range-slowest; samples+seed is reproducible, row i does not depend on n, and the draw is uniform (no log range, so a log range is drawn through an exponent parameter); a range cannot bind a quantity-typed parameter, so the case takes a dimensionless parameter and applies the unit inside. |
-| `record_and_runs` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: record_run returns the runs as a new Records document (Records::Cost_run1; one part per sweep row) and leaves the loaded model unchanged, so numbering continues only when the recorded document is loaded with the model through parse_sources (Cost_run2); each record is stamped with runAt (a wall-clock time: a ledger comparison must ignore it) and the tool version; run_runs repeats an action with modeled randomness, reproducibly per seed with run i independent of the count, and takes an analysis case only if it specializes Simulation::MonteCarlo. |
-| `unit_labels` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: a value of a plain unit keeps its label (kg), a product or quotient comes back with the unsimplified base-unit label (kg*m^2*s^-3 for a power), the magnitude is right, and in_unit converts to the unit the analyst names. |
-| `query_blind_spots` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: at 0.12.1 query sees the unnamed satisfy and connection usages (ids Q::@n) and to_api_json loads and serializes a package with duplicate-name and doubly redefined members; to_api_json raises ExperimentalFeatureWarning, so the form is not a stable interface. |
-| `engines` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: list_engines reports check, explore, run, smt, solve and sweep ready and tool:fmi unavailable (OPENSYSML_FMI_RUNNER unset); smt and solve become not ready when no z3 or cvc5 is on PATH, so a solving step needs the solver installed and a test that needs it fails by name. |
-| `toolkit` | yes | observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: v0.12.0 publishes prebuilt archives for seven targets (aarch64 and x86_64 apple-darwin, linux gnu and musl for both, x86_64 windows) with a SHA256SUMS asset and a sha256 digest on every asset; it is not on PyPI; check, lint --format json and verify --solve run from a source build in about a minute, need a standard-library directory (--lib) and z3 on PATH, and read usage-level assert constraints (see the record). |
+| `cross_source_import` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: an import across separately loaded sources resolves only through parse_sources (paths or named inline documents, any order); load and load_from_content see one source; concatenation still works; every import needs an explicit visibility. |
+| `false_assert_satisfy` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: a false assert satisfy loads with no diagnostic, also under strict=True; only verify_satisfaction (holds False, strength witnessed) and satisfied() (False) show it. |
+| `satisfy_target_kinds` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: satisfy accepts a requirement usage (named, or declared inline) and refuses a requirement definition and a part usage as target ('satisfy target must be a requirement usage'); verify_requirement takes a requirement definition with a subject. |
+| `verify_requirement_satisfaction` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: on the frozen baseline (13.2914 kg) a 20 kg mass-budget requirement holds (engine run, strength observed) and a 5 kg control is violated (witnessed); verify_satisfaction returns one verdict per satisfy and assert satisfy; an in-parameter takes a Quantity from eval, a plain number is refused as a type mismatch; the model's own constraint usages evaluate per configuration (slew energy 0.5 Wh passes, 50 Wh fails). |
+| `holds_and_exclusion` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: holds on a claim that invokes a calc def is undecided on every engine ('invocation not translatable'); the smt engine answers no constraint claim (it answers schedules); the solve engine (needs z3) proves claims restated over scalar features (strength proved, witness when violated), including range-bounded ones; a region of the design space or a model variant is excluded before simulation when the conjunction of its range and the feasibility condition is unsatisfiable (proved); the battery and slew-momentum regions classify as exclude, all_feasible and mixed. |
+| `analysis_and_sweep` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: run_analysis binds in parameters by name or position and fails on a missing one; run_sweep grids are inclusive with a step and first-range-slowest; samples+seed is reproducible, row i does not depend on n, and the draw is uniform (no log range, so a log range is drawn through an exponent parameter); a range cannot bind a quantity-typed parameter, so the case takes a dimensionless parameter and applies the unit inside. |
+| `record_and_runs` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: record_run returns the runs as a new Records document (Records::Cost_run1; one part per sweep row) and leaves the loaded model unchanged, so numbering continues only when the recorded document is loaded with the model through parse_sources (Cost_run2); each record is stamped with runAt (a wall-clock time: a ledger comparison must ignore it) and the tool version; run_runs repeats an action with modeled randomness, reproducibly per seed with run i independent of the count, and takes an analysis case only if it specializes Simulation::MonteCarlo. |
+| `unit_labels` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: a value of a plain unit keeps its label (kg), a product or quotient comes back with the unsimplified base-unit label (kg*m^2*s^-3 for a power), the magnitude is right, and in_unit converts to the unit the analyst names. |
+| `query_blind_spots` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: query sees the unnamed satisfy and connection usages (ids Q::@n) and to_api_json loads and serializes a package with duplicate-name and doubly redefined members; to_api_json raises ExperimentalFeatureWarning, so the form is not a stable interface. |
+| `engines` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: list_engines reports check, explore, run, smt, solve and sweep ready and tool:fmi unavailable (OPENSYSML_FMI_RUNNER unset); smt and solve become not ready when no z3 or cvc5 is on PATH, so a solving step needs the solver installed and a test that needs it fails by name. |
+| `toolkit` | yes | observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: v0.14.0 publishes prebuilt archives for seven targets (aarch64 and x86_64 apple-darwin, linux gnu and musl for both, x86_64 windows) with a SHA256SUMS asset and a sha256 digest on every asset; it is not on PyPI; check, lint --format json and verify --solve run from the prebuilt archive (or a source build), need a standard-library directory (--lib) and z3 on PATH, and read usage-level assert constraints (see the record). |
 <!-- probes:end -->
 
 ## Summary: what to rely on, what to avoid
@@ -45,12 +45,12 @@ Run: `uv run python examples/adcs/experiments/probes.py [--write] [--network] [-
 
 ## 1. Cross-source `import`
 
-Finding, observed at opensysml 0.12.1 / toolkit v0.12.0 on darwin-arm64: an import across separately loaded
+Finding, observed at opensysml 0.14.1 / toolkit v0.14.0 on darwin-x86_64: an import across separately loaded
 sources does not resolve through `load` or `load_from_content` (each sees one source: `unresolved reference:
 A`). `Connection.parse_sources` resolves it, for file paths or named inline documents, in either order
 (`model.documents` lists the names). Concatenating the texts and loading once still works. The pitfall of
 0.9.0 ("concatenate sources and load once") is therefore obsolete for the multi-file case, and
-concatenation is no longer required. A bare `import` is a load error at 0.12.1 (`import without a visibility
+concatenation is no longer required. A bare `import` is a load error at 0.14.1 (`import without a visibility
 indicator`): write `private import`.
 
 Evidence: facts `single_source_unresolved`, `load_of_one_file_unresolved`, `parse_sources_resolves`,
@@ -69,7 +69,7 @@ Finding: `satisfy` accepts a requirement usage, named (`requirement light : Ligh
 declared inline (`satisfy requirement own : Light by car;`). A requirement definition (`satisfy Light by car`)
 and a part usage (`satisfy car by car`) are load errors: `satisfy target must be a requirement usage, found
 requirementDef` (`partUsage`). `verify_requirement` accepts the definition with a `subject=`. The note's
-first-probe finding holds at 0.12.1.
+first-probe finding holds at 0.14.1.
 
 ## 4. `verify_requirement` and `verify_satisfaction` on the cubesat
 
@@ -116,7 +116,7 @@ Findings:
   the source text; the subject's declared values are not pinned (pins of held sequences fail: `a sequence has
   no literal in the term language`), so every value a claim needs is stated in it.
 
-Recipe for exclusion before simulation (works at 0.12.1 with `z3`). A region (a sampler box, or a model variant
+Recipe for exclusion before simulation (works at 0.14.1 with `z3`). A region (a sampler box, or a model variant
 is a source text with its ranges as literals) is excluded when the conjunction of its range and the
 feasibility condition is unsatisfiable; it needs no simulation when the implication holds. Per region write two
 constraint definitions over scalar `in` parameters, the conjunction `<stem>Sat` and the implication
@@ -167,7 +167,7 @@ Finding:
 Finding: `record_run(fqn, subject=..., named_arguments=..., ranges=...)` returns a `Recording`: `definition`
 (`Records::CostRun`), `records` (`['Records::Cost_run1']`; one per sweep row, kind `sweep`), `run` (the
 `AnalysisResult`), `source` (the new `Records` package, with the inputs and outputs of each run and the metadata
-`runAt` (wall-clock UTC), `tool` (`v0.12.1`), `command`, `kind`). The loaded model is not changed: a second call
+`runAt` (wall-clock UTC), `tool` (`v0.14.1`), `command`, `kind`). The loaded model is not changed: a second call
 returns `Cost_run1` again. Numbering continues when the recorded document is loaded with the model through
 `parse_sources` (`Cost_run2`). `runAt` differs between runs, so a ledger hash over records excludes it.
 `run_runs(action=..., runs=n, seed=s)` repeats an action with modeled randomness (`uniform`): the same seed
@@ -185,7 +185,7 @@ the unit built by `model.eval("1.0 [SI::W*SI::h]").unit`; do not display `unit.t
 
 ## 9. `query` and `to_api_json`
 
-Finding: at 0.12.1 `query(scope=["Q"])` lists the unnamed `satisfy` usages (two) and the unnamed connection
+Finding: at 0.14.1 `query(scope=["Q"])` lists the unnamed `satisfy` usages (two) and the unnamed connection
 usage under ids `Q::@n`; the 0.9.0 blind spot no longer exists. `to_api_json()` serializes a package that
 declares duplicate-name members and a doubly redefined attribute (load warnings only, `Duplicate of ...`) and
 lists the same usages, but it emits `ExperimentalFeatureWarning` (the RDF and API JSON mapping is experimental;
@@ -201,29 +201,30 @@ Finding: `list_engines()` returns: `check` (bounded; answers `holds`, `outcomes`
 client with `z3` removed from `PATH` reports `smt False, solve False`). The `case` group installs opensysml, not
 the solver: a test that needs `holds` fails by name when the solver is missing.
 
-## 11. The model-checking toolkit v0.12.0
+## 11. The model-checking toolkit v0.14.0
 
 Findings:
 
-- Prebuilt binaries are published (GitHub release `v0.12.0`, 2026-11-08T23:27:14Z). The toolkit is not on PyPI
+- Prebuilt binaries are published (GitHub release `v0.14.0`, 2026-12-16T01:19:21Z). The toolkit is not on PyPI
   under this name. Recorded assets (size in bytes, sha256 published with each asset; not downloaded):
 
 | asset | size | sha256 |
 |---|---|---|
-| `sysmlv2-0.12.0-aarch64-apple-darwin.tar.gz` | 5593394 | `d2a2208e8b9ffbd570176d6122bfabf494e3344e67f65b9a87e8889c56238195` |
-| `sysmlv2-0.12.0-aarch64-unknown-linux-gnu.tar.gz` | 5905427 | `21b1dfad0ea82b0dd379a988276c91e07256ee1958af38fdb81e25ae0a3c724a` |
-| `sysmlv2-0.12.0-aarch64-unknown-linux-musl.tar.gz` | 5844612 | `10f43f21a7899de1c8698797c11d05b1fdbe3bfeec48898e6c2555ffb514bf70` |
-| `sysmlv2-0.12.0-x86_64-apple-darwin.tar.gz` | 6055486 | `2a89c4ef1bb33fd5bf5bcf3f7430f9a1f4029f1981480152e307709ffe4b41c8` |
-| `sysmlv2-0.12.0-x86_64-pc-windows-msvc.zip` | 5972068 | `a9f0daca2cb7697447fc77e59d4eaded37a55fa195181e0d722794a8182c3971` |
-| `sysmlv2-0.12.0-x86_64-unknown-linux-gnu.tar.gz` | 6300846 | `0f17df5c0eefbfc1715e98a30c533476a7323c2d20145065589fbf7d2227d497` |
-| `sysmlv2-0.12.0-x86_64-unknown-linux-musl.tar.gz` | 6379052 | `c84bb9cd0b79e67c4819d8646bc4e5123211b8c0922770a17fdf9a65ab26fd68` |
-| `SHA256SUMS` | 869 | `aec6b4244b265e06675c57e2e2170489fbd49fa9a5cd9afa3af92c2f8680bfc9` |
-| `SIZES.md` | 669 | `d16665390c129646bfad88cf3b9561d4211d1b8a8aeb5f932a4605002466989f` |
-| `sysml-wasm-0.12.0.tgz` | 16049331 | `1c905c0edfcd3abaf23a82a71e770a52d2cef69a9b06f4e6ad7e49a4aaea08f2` |
+| `sysmlv2-0.14.0-aarch64-apple-darwin.tar.gz` | 5658261 | `d438e49c95f68aa83456287c21449a1f271f8f5a86f030b81745ea7c372a2496` |
+| `sysmlv2-0.14.0-aarch64-unknown-linux-gnu.tar.gz` | 5967566 | `bf70f970d8544df52121d70c6c2fce452347da7a0c3e0c1420aad169f2815da7` |
+| `sysmlv2-0.14.0-aarch64-unknown-linux-musl.tar.gz` | 5908696 | `632505eb3db9eac373929623581b6ffdfb18d5c9bd9d6f7bf3c8c332c09df249` |
+| `sysmlv2-0.14.0-x86_64-apple-darwin.tar.gz` | 6119797 | `bc8112e8cecb812b6135ef2bd1798a110c04347c017da1193d80c410c237295d` |
+| `sysmlv2-0.14.0-x86_64-pc-windows-msvc.zip` | 6032138 | `22f187ee6787e39c199d2c047cd91b6d2998a05c65858807499cf6dafb59dcba` |
+| `sysmlv2-0.14.0-x86_64-unknown-linux-gnu.tar.gz` | 6364271 | `60d8033531c5a5e5ca96288a378cae18711251c74c7dd60fed7227b83cad665b` |
+| `sysmlv2-0.14.0-x86_64-unknown-linux-musl.tar.gz` | 6442580 | `ed44b540197ed6fb9aa75fb144ece7f04f47ff6827fc057311a87a28c0df1643` |
+| `SHA256SUMS` | 869 | `78896f70cd550ce5942f319051be19939606ee95b081c307a05289145e252718` |
+| `SIZES.md` | 669 | `22a28408140d24fa38317634f70790e34a86f7408cc1b9965e0cdc752eae3e0c` |
+| `sysml-wasm-0.14.0.tgz` | 16204216 | `f9f35a0d5d4be274c9963450d2744d7ea54d05fccfd96b36b6e4f353add1a986` |
 
   The digests are the ones the release page reports for each asset (checked with `--network`). The content
   of `SHA256SUMS` was not fetched; for a checksummed pin the digest of the chosen archive is the pin.
-- A source build from the local clone (tag `v0.12.0`, commit `ab3d590`) succeeded: `cargo build --release
+- The findings below were observed with the prebuilt `x86_64-apple-darwin` archive of `v0.14.0`, which reports
+  `sysmlv2 0.14.0`. A source build was last made at `v0.12.0` (commit `ab3d590`): `cargo build --release
   --locked -p sysmlv2-cli` with the toolchain `1.98.1` that `rust-toolchain.toml` names, target directory in
   the session scratchpad, 59 seconds on darwin-arm64; the binary is 19 MB and reports `sysmlv2 0.12.0`. The
   repository's `rust-toolchain.toml` makes `rustup` install the pinned toolchain on first use inside the clone.
@@ -244,7 +245,7 @@ Findings:
 
 ## Recipes
 
-Working code, run against 0.12.1. `MODEL` is `examples/adcs/cubesat_tradespace.sysml`.
+Working code, run against 0.14.1. `MODEL` is `examples/adcs/cubesat_tradespace.sysml`.
 
 ### Strict single-file load
 
