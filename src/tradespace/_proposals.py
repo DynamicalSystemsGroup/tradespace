@@ -104,7 +104,8 @@ def verify_proposal(proposal, key, measured, *, feasible, reference, directions,
     signs = _finite(directions, (d,))
     if not np.isin(signs, [-1, 1]).all():
         raise ValueError("directions must be +1 or -1")
-    actual = _finite(proposal._chart.transform(y[None, :]), (1, d))[0]
+    # A pipeline may transform in place. Dominance uses the original measurement.
+    actual = _finite(proposal._chart.transform(y[None, :].copy()), (1, d))[0]
 
     def errors(point):
         delta = actual - point

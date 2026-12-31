@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 from experiments.check_designs import ATTRIBUTE_NAMES, CONFIG_NAMES, METRICS
 from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import MinMaxScaler
 
 from tradespace import HyperbolicTradeSpace, LogAffinePreconditioner
 from tradespace._proposals import rank_candidates, verify_proposal
@@ -120,6 +121,32 @@ def test_limit_preserves_ties_and_protects_inputs():
     for limit in [0, -1, False, 1.5]:
         with pytest.raises(ValueError, match="limit"):
             rank_candidates(Chart(), keys, points, target, policy=distance, limit=limit)
+
+
+@pytest.mark.parametrize("copy", [True, False])
+def test_frontier_uses_original_measurements_after_scaling(copy):
+    chart = make_pipeline(
+        MinMaxScaler(feature_range=(1, 6), copy=copy),
+        HyperbolicTradeSpace(temperature=20),
+    ).fit([[10, 60], [20, 30], [30, 20], [60, 10]])
+    prediction = chart.transform([[20, 30]])
+    (proposal,) = rank_candidates(chart, ["A"], prediction, prediction[0], policy=distance)
+    for prior, extends in [([10, 20], True), ([20, 30], False), ([30, 30], False)]:
+        measured = np.array([20.0, 30.0])
+        reference = np.array([prior], dtype=float)
+        result = verify_proposal(
+            proposal,
+            "A",
+            measured,
+            feasible=True,
+            reference=reference,
+            directions=[1, 1],
+            band=1e-9,
+        )
+        assert result["confirmed"] and result["target_reached"]
+        assert result["extends_frontier"] is extends
+        np.testing.assert_array_equal(measured, [20, 30])
+        np.testing.assert_array_equal(reference, [prior])
 
 
 def test_first_point_dominance_and_inclusive_band():
