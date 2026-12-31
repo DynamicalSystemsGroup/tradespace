@@ -188,7 +188,7 @@ def test_rejects_wrong_chart_dimension():
 
 
 def test_readme_replay():
-    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
     example = readme.split("## Experimental candidate ranking\n", 1)[1].split("```python\n", 1)[1]
     namespace = {}
     exec(compile(example.split("```", 1)[0], "README.md", "exec"), namespace)

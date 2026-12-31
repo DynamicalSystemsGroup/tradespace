@@ -5,11 +5,10 @@
 A docsite page embeds a figure as the pair ``![alt](.../NAME-light.png#only-light)`` and
 ``![alt](.../NAME-dark.png#only-dark)``. The figure is what the last matplotlib figure holds after
 the ``{.runnable}`` code block directly above that pair has run, with the page's earlier blocks
-run first in one namespace (the same rule the tests use). Nothing is copied from the paper and no
-data are hand-drawn: each image is the package's own plotting function on the block's seeded
-synthetic data, or the case module on the committed data. Every page's blocks run once per colour
-scheme (the light pass and the dark pass differ only in the matplotlib style and the frontier
-colour), so the two images of a figure show the same picture. Default output is
+run first in one namespace. Blocks marked ``{.runnable .no-figure}`` and blocks after the last
+figure run only in the docs tests. Each image comes from the package's plotting functions on
+seeded synthetic data or from the case module on committed data. The light and dark passes
+differ only in the matplotlib style and the frontier colour. Default output is
 ``docs/generated/figures/`` (git-ignored, inside the docsite's ``docs_dir``).
 
 The paper's static figures (those drawn by a module of ``paper/figures/`` rather than by a cell of a
@@ -33,8 +32,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 DEFAULT_OUT = DOCS / "generated" / "figures"
 
-# 8 until WP60: one figure on each of the three example pages (the driver, 2026-11-15)
-MAX_FIGURES = 10
+# 8 until WP60: one figure on each of the three example pages (the driver, 2026-11-15); 10 until
+# WP76: two figures on the Kitchenham-CSC page (shared movement against substitution; participation)
+MAX_FIGURES = 12
 BLOCK = re.compile(r"^```python \{\.runnable\}\n(.*?)^```", re.M | re.S)
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s#]*?)([\w-]+)-light\.png#only-light\)")
 ALT = re.compile(r"!\[([^\]]*)\]\([^)\s#]*?([\w-]+)-light\.png#only-light\)")
@@ -143,6 +143,7 @@ def build_page(path, out, schemes=("light", "dark")):
     blocks, wanted, alts = page_blocks(path), {}, figure_alts(path)
     for index, name in page_figures(path):
         wanted.setdefault(index, []).append(name)
+    blocks = blocks[: max(wanted, default=-1) + 1]
     written = []
     cwd, sys_path = os.getcwd(), list(sys.path)
     original = plotting.FRONTIER_COLOR
@@ -181,7 +182,18 @@ def build(out=DEFAULT_OUT, docs=DOCS):
     """Build every figure of the docsite into ``out``; returns the written paths."""
     written = []
     for page in pages_with_figures(docs):
-        written += build_page(page, out)
+        outputs = build_page(page, out)
+        # Only count this run's writes. The output directory can contain an older build.
+        expected = {
+            f"{name}-{scheme}.png" for _, name in page_figures(page) for scheme in ("light", "dark")
+        }
+        actual = {path.name for path in outputs}
+        if actual != expected:
+            raise ValueError(
+                f"{page}: missing figures {sorted(expected - actual)}, "
+                f"unexpected figures {sorted(actual - expected)}"
+            )
+        written.extend(outputs)
     names = {p.name.rsplit("-", 1)[0] for p in written}
     if len(names) > MAX_FIGURES:
         raise ValueError(f"{len(names)} figures; the docsite carries at most {MAX_FIGURES}")

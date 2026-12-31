@@ -1,32 +1,45 @@
 name: Bug report
-description: Something the package does that its documentation says it should not.
+description: Something in the repository does not do what it should, in the package, the site, the paper or a workflow.
 labels: [bug]
 body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The package
+        - The documentation site
+        - The paper
+        - A workflow or check
+        - A script or the development setup
+        - Not sure
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
-      label: What happened, and what the documentation says should happen
-      description: Quote or link the page, docstring or example that sets the expectation.
+      label: What happened, and what should have happened
+      description: Link the page, docstring, run or file that sets the expectation, if there is one.
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: A minimal example that shows it
-      description: Code that runs as pasted, with the data or a way to generate it.
-      render: python
+      label: How to see it
+      description: Code that runs as pasted (with the data or a way to generate it), a command, a link to a failing run, or the page's address.
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Version
-      description: The output of `python -c "import tradespace as h; print(h.__version__)"`.
+      description: For the package, the output of `python -c "import tradespace as h; print(h.__version__)"`; otherwise the commit, if you know it.
     validations:
-      required: true
+      required: false
   - type: input
     id: environment
     attributes:
       label: Python, scikit-learn and operating system
+      description: For the package.
     validations:
-      required: true
+      required: false

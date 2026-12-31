@@ -1,0 +1,23 @@
+# The pin of actions/cache/restore, outside the governed workflows (GOVERNANCE.md, "The secondary rules").
+# One step and nothing else: scripts/release_checks.py pins holds this file to that shape.
+name: actions/cache/restore
+description: actions/cache/restore at its pinned commit, the inputs passed through.
+inputs:
+  path:
+    description: The paths to restore.
+    required: true
+  key:
+    description: The cache key.
+    required: true
+outputs:
+  cache-hit:
+    description: Whether an exact match was found for the key.
+    value: ${{ steps.action.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - id: action
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.key }}
