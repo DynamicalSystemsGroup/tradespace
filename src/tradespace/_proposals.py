@@ -30,6 +30,16 @@ def _finite(values, shape):
     return a
 
 
+def _valid_key(key):
+    # A tuple can compare equal to itself even when a component is NaN.
+    if isinstance(key, tuple):
+        return all(_valid_key(part) for part in key)
+    if key is None or not isinstance(key, Hashable):
+        return False
+    matches = key == key
+    return isinstance(matches, (bool, np.bool_)) and matches
+
+
 def rank_candidates(chart, keys, predictions, target, *, policy, limit=None):
     """Rank by increasing policy score, breaking ties in input order.
 
@@ -40,6 +50,8 @@ def rank_candidates(chart, keys, predictions, target, *, policy, limit=None):
     A batch shares one snapshot of the fitted transform. No observations enter the policy.
     """
     keys = tuple(keys)
+    if not all(_valid_key(key) for key in keys):
+        raise ValueError("candidate keys must be hashable and contain no missing values")
     if not keys or len(set(keys)) != len(keys):
         raise ValueError("expected distinct, nonempty candidate keys")
     if limit is not None and (

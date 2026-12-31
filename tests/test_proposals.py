@@ -55,6 +55,12 @@ def test_invalid_table():
             rank_candidates(Chart(), [1], [[1, 1]], [0, 0], policy=lambda x, t, s=score: s)
 
 
+@pytest.mark.parametrize("key", [float("nan"), ("A", np.nan), None, pd.NA])
+def test_ranking_rejects_missing_evaluation_keys(key):
+    with pytest.raises(ValueError, match="key"):
+        rank_candidates(Chart(), [key], [[1, 1]], [0, 0], policy=distance)
+
+
 def test_cubesat_v2():
     data = Path(__file__).resolve().parents[1] / "examples/adcs/data/v2"
     primary = pd.read_csv(data / "adcs_designs_cubesat_gains.csv")
