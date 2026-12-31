@@ -36,7 +36,7 @@ dependency group installs it into the environment).
 
 The alternative route, a source build, gives the same binary::
 
-    git clone --branch v0.12.0 https://github.com/Open-MBEE/sysml-toolkit && cd sysml-toolkit
+    git clone --branch v0.14.0 https://github.com/Open-MBEE/sysml-toolkit && cd sysml-toolkit
     cargo build --release --locked -p sysmlv2-cli      # toolchain from rust-toolchain.toml
     export SYSML_TOOLKIT_BIN=$PWD/target/release/sysmlv2
 

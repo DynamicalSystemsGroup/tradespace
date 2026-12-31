@@ -4,6 +4,7 @@
 import importlib.util
 import json
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -350,10 +351,19 @@ def test_dependabot_targets_dev_with_the_label_the_row_reads():
     for update in updates:
         assert update["target-branch"] == adm.DEV_BRANCH, update
         assert update["labels"] == [adm.DEPENDENCIES], update
-        assert update["schedule"] == {"interval": "weekly"}, update
-        # minor and patch bumps arrive as one pull request per ecosystem; a major comes on its own
-        (group,) = update["groups"].values()
-        assert group == {"patterns": ["*"], "update-types": ["minor", "patch"]}, update
+        assert update["schedule"] == {"interval": "monthly"}, update
+        assert update["cooldown"]["default-days"] == 7, update
+    actions, uv = sorted(updates, key=lambda u: u["package-ecosystem"])
+    # every action bump, major or not, in one pull request
+    assert actions["groups"] == {"actions": {"patterns": ["*"]}}
+    # uv: a longer cooldown for a major; the runtime libraries and the tooling apart, minor and
+    # patch bumps grouped, a major on its own
+    assert uv["cooldown"] == {"default-days": 7, "semver-major-days": 30}
+    assert list(uv["groups"]) == ["runtime", "tooling"]
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    runtime = [re.match(r"[A-Za-z0-9_.-]+", d).group(0) for d in project["dependencies"]]
+    assert uv["groups"]["runtime"] == {"patterns": runtime, "update-types": ["minor", "patch"]}
+    assert uv["groups"]["tooling"] == {"patterns": ["*"], "update-types": ["minor", "patch"]}
 
 
 def test_the_fields_workflow_fires_when_the_label_arrives_after_the_open():

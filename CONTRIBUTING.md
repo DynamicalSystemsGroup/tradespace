@@ -14,7 +14,8 @@ approve the scope before implementing it.
 ### Set up a development checkout
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
-[just](https://just.systems/man/en/packages.html). The package requires Python 3.12.
+[just](https://just.systems/man/en/packages.html). The package supports Python 3.12 to 3.15;
+development uses 3.12, the version in `.python-version`, which uv installs for you.
 Fork the repository on GitHub, then clone your fork, replacing `YOUR-USERNAME`:
 
 ```bash
