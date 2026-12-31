@@ -46,6 +46,9 @@ front = [
     for y in rows
 ]
 assert names[ok][front].tolist() == ["B", "C"]
+cost, loss = rows[front].T
+assert cost[1] - cost[0] == 1000
+assert np.isclose(100 * (loss[0] - loss[1]), 0.2)
 print(names[ok][front])
 ```
 

@@ -11,5 +11,4 @@ What do you have in hand?
 - **A research idea.** Pick a [comparison with a measurable outcome](Research.md).
 
 The [user guide](https://dynamicalsystemsgroup.github.io/tradespace/docs/) covers the software.
-These pages explain engineering choices and open questions. The solar water study requires
-a separate research workspace. Its files are outside the package.
+The solar water study requires a separate research workspace. Its files are outside the package.

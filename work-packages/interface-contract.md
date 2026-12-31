@@ -1,6 +1,6 @@
 # Interface contract: technical side and presentation side
 
-Contract version 31. Manifest: `work-packages/interface-contract.toml` (single source of every pinned
+Contract version 32. Manifest: `work-packages/interface-contract.toml` (single source of every pinned
 fact below). Asserted by `tests/test_interface_contract.py` in the default `uv run pytest`.
 
 ## 1. Purpose
@@ -27,7 +27,7 @@ the block and fails if any line differs from the manifest. A fact changes in bot
 (section 14).
 
 ```toml
-contract_version = 31
+contract_version = 32
 package.import_name = "tradespace"
 package.distribution_name = "tradespace"
 package.version = "0.3.0"
@@ -220,7 +220,8 @@ The case code lives under `examples/adcs/` and is importable through the `python
 `reports`, `term_record`, `certificate`, `run_regime`, `main`; attribute `REGIMES`), `generate_dataset`
 (`generate`, `generate_cubesat`, `main`), `design_space` (`sample_designs`, `evaluate_design`),
 `cubesat_model` (`measure`, `sample_designs`), `adcs_sim` (`simulate_adcs`, `run_step_response`,
-`make_config`), `make_check_designs` (`feasible_primary`, `predict`, `simulate`, `main`).
+`make_config`), `make_check_designs` (`feasible_primary`, `predict`, `simulate`, `main`),
+`replay_proposals` (`rank`, `replay`) and `battery_check` (`evaluate_pair`, `compare`).
 
 Regimes: `primary` is `adcs_designs_cubesat_gains.csv`, `stock` is `adcs_designs_cubesat.csv`.
 
@@ -385,6 +386,7 @@ the last row of the change log.
 | 29 | 2026-11-16 | The two release lifecycles (WP65 specification 6.1, built by WP66a to c): a merge of the pull request from `dev` into `main` is the software's release; `.github/workflows/pages.yml` is removed and `build.workflow` is `.github/workflows/release.yml`, which composes the site through `site.yml` and deploys it through `pages-deploy.yml` (new `build.site_workflow`, `build.pages_deploy_workflow`; `build.workflow_deploys_on` rewritten); `build.branches` gains `paper`; the paper builds and publishes on its own branch through `paper.yml` (new `build.paper_workflow`, `paper_branch`, `paper_artefacts`, `paper_tag_prefix`, `paper_mode_file`, `paper_modes`, `paper_slot`) and `build.paper_out` becomes the built directory published as `paper-html.tar.gz`; the docs' reference keys come from the manifest `paper/paper-keys.json` (`docs.reference_key_sources`; new `reference_key_manifest_generator`, `reference_key_slot_variable`, `reference_key_abstract_target`); `build.stage.release_control` says the release pull request's review includes the staged site, recorded in the release issue, and `build.stage.paper_slot` is new. Ownership: `pages.yml` leaves WP8a, `site.yml`, `pages-deploy.yml` and `tests/test_paper_slot.py` join it; `paper.yml`, `tests/test_paper_model.py`, `scripts/paper_mode.py` and `scripts/paper_pin.py` join WP10; `CITATION.cff`, `scripts/release_cleanup.py`, `tests/test_release_workflows.py` and `tests/test_release_cleanup.py` join WP8b. Not additive: a pinned workflow is removed, pinned values change. The public paths are unchanged; no number changes | both | `WP64-decisions.md`, his approval of the plan (15:31) and his three answers (15:53 to 15:56); `WP66a-scope-of-work.md`, approved by the driver as his proxy |
 | 30 | 2026-11-17 | The package is renamed `tradespace` (WP77; the supervisor's decision of 2026-11-17, the GitHub repository renamed the same day): `package.import_name` is `tradespace` (was `hyperbolic_trade_space`), `package.distribution_name` is `tradespace` (was `hyperbolic-trade-space`), `package.src_dir` is `src/tradespace/`, `package.version_sources` reads `tradespace.__version__`, `build.public_url` is `https://dynamicalsystemsgroup.github.io/tradespace/` and the paper's base path is `/tradespace/paper`; the ownership paths under `src/` follow. No alias and no deprecation period (section 14's deprecation clause is not invoked): nothing was released under the old name. The public names, the `hts_*` identifiers and the phrase "hyperbolic trade space" where it names the concept are unchanged; no number changes | both | the supervisor, 2026-11-17, the rename to `tradespace` (WP77; quote recorded by the PM in `WP77-decisions.md`) |
 | 31 | 2026-11-17 | The Kitchenham-CSC example page (WP76): `docs/examples/kitchenham.md` is added to `docs.pages` and `presentation_pages` after the wheat page, under Examples in the navigation, as amendment 28 did for the three example pages; `examples/kitchenham/` holds its case model, scripts and derived table under the existing `examples/` ownership; no symbol changes. Additive | presentation (the docs pages; `tests/test_site.py`) | `WP76-scope-of-work.md`, D-1 (the default "The interface contract"); approved by the supervisor 2026-11-17 (`WP76-decisions.md`) |
+| 32 | 2026-12-31 | Add the four engineering guides to the navigation and WP8a ownership. Pin the CubeSat replay and battery comparison modules, their functions and technical ownership so the examples can be rerun. | both | Additive under section 14, issues #45 and #95 |
 
 ## 15. Consumers: may assume, must not touch
 

@@ -30,7 +30,7 @@
 # Floor rule (R-8): a pinned list may grow without an amendment (same commit as the manifest edit),
 # never shrink or rename without one.
 
-contract_version = 31
+contract_version = 32
 
 [package]
 import_name = "tradespace"
@@ -173,7 +173,7 @@ sample_designs = ["n", "seed", "model"]
 [case]
 dir = "examples/adcs/"
 pythonpath = [".", "src", "examples/adcs"]
-modules = ["k_terms", "generate_dataset", "design_space", "cubesat_model", "adcs_sim", "make_check_designs"]
+modules = ["k_terms", "generate_dataset", "design_space", "cubesat_model", "adcs_sim", "make_check_designs", "replay_proposals", "battery_check"]
 regimes = ["primary", "stock"]
 regime_attribute = "k_terms.REGIMES"
 data_dir = "examples/adcs/data/v2/"   # amendment 13: the data of record the case module reads
@@ -220,6 +220,14 @@ feasible_primary = []
 predict = []
 simulate = []
 main = ["argv"]
+
+[case.signatures.replay_proposals]
+rank = ["predictions", "level_weight"]
+replay = ["data"]
+
+[case.signatures.battery_check]
+evaluate_pair = ["model_text"]
+compare = []
 
 [case.figures]
 dir = "examples/adcs/figures/"
@@ -348,6 +356,7 @@ paths = [
   "docs/superpowers/",
   "examples/adcs/k_terms.py", "examples/adcs/generate_dataset.py", "examples/adcs/design_space.py",
   "examples/adcs/cubesat_model.py", "examples/adcs/adcs_sim.py", "examples/adcs/make_check_designs.py",
+  "examples/adcs/replay_proposals.py", "examples/adcs/battery_check.py",
   "examples/adcs/cubesat_tradespace.sysml",
   "examples/adcs/extended_design_space.sysml", "examples/adcs/data/", "examples/adcs/figures/",
   "examples/adcs/model_v2/", "examples/adcs/experiments/", "examples/adcs/case-model.md",
