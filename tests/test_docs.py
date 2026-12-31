@@ -180,7 +180,7 @@ def test_forbidden_phrases_absent():
 
 
 # ------------------------------------------------------------------ runnable code blocks (R-18)
-RUNNABLE_RE = re.compile(r"^```python \{\.runnable\}\n(.*?)^```", re.M | re.S)
+RUNNABLE_RE = re.compile(r"^```python \{\.runnable(?: \.no-figure)?\}\n(.*?)^```", re.M | re.S)
 
 
 def _runnable_blocks(page):
@@ -195,46 +195,49 @@ def test_runnable_blocks_exist_where_the_guide_promises_them():
     assert sum(len(_runnable_blocks(p)) for p in RUNNABLE_PAGES) >= 5
 
 
-@pytest.mark.slow
-@pytest.mark.parametrize("page", RUNNABLE_PAGES)
-def test_runnable_blocks_execute(page, monkeypatch):
-    """Each page's blocks run in order, in one namespace, offline, on seeded synthetic data."""
-    import matplotlib
-
-    matplotlib.use("Agg")
-    namespace = {"__name__": "__docs_block__"}
-    for i, block in enumerate(_runnable_blocks(page), 1):
-        exec(compile(block, f"{page}[block {i}]", "exec"), namespace)
-    import matplotlib.pyplot as plt
-
-    plt.close("all")
-
-
-@pytest.mark.slow
-def test_examples_page_choosing_k_numbers_are_the_blocks_output(monkeypatch):
-    """The Examples page's choosing-K sentences quote what its blocks print on the regenerated
-    record (thirteen metrics, 3,000 designs per regime): each pinned fragment is in the prose and
-    in the output, to the digits the page gives (no more than the reading of a break needs)."""
+def _page_output(page):
+    """Run a page once and keep only each block's position and stdout for numeric checks."""
     import contextlib
     import io
 
     import matplotlib
 
     matplotlib.use("Agg")
-    import sys
+    import matplotlib.pyplot as plt
 
-    sys.path.insert(0, str(DOCS.parent / "examples" / "adcs"))
-    import case
+    namespace = {"__name__": "__docs_block__"}
+    output = []
+    try:
+        for i, block in enumerate(RUNNABLE_RE.finditer(_text(page)), 1):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                exec(compile(block[1], f"{page}[block {i}]", "exec"), namespace)
+            output.append((block.start(), out.getvalue()))
+    finally:
+        plt.close("all")
+    return tuple(output)
 
+
+@pytest.mark.slow
+# The numeric check below executes the entire examples page, including its figures.
+@pytest.mark.parametrize("page", [p for p in RUNNABLE_PAGES if p != "examples.md"])
+def test_runnable_blocks_execute(page):
+    """Each page's blocks run in order in one namespace."""
+    _page_output(page)
+
+
+@pytest.mark.slow
+def test_examples_page_choosing_k_numbers_are_the_blocks_output():
+    """The Examples page's choosing-K sentences quote what its blocks print on the regenerated
+    record (thirteen metrics, 3,000 designs per regime): each pinned fragment is in the prose and
+    in the output, to the digits the page gives (no more than the reading of a break needs)."""
     page = "examples.md"
-    section = re.search(r"## Choosing K on the case\n(.*?)\n## ", _text(page), re.S).group(1)
-    out = io.StringIO()
-    namespace = {"__name__": "__docs_block__", "case": case}
-    with contextlib.redirect_stdout(out):
-        for i, block in enumerate(RUNNABLE_RE.findall(section), 1):
-            exec(compile(block, f"{page}[choosing K, block {i}]", "exec"), namespace)
-    printed = out.getvalue()
-    prose = " ".join(section.split())
+    section = re.search(r"## Choosing K on the case\n(.*?)\n## ", _text(page), re.S)
+    assert section is not None
+    printed = "".join(
+        text for pos, text in _page_output(page) if section.start(1) <= pos < section.end(1)
+    )
+    prose = " ".join(section[1].split())
     pinned = [
         # (the fragment of the prose, the fragments of the output it quotes)
         ("The primary regime drops by 0.078, then 0.023, 0.012 and 0.005",

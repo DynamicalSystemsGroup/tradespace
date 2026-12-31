@@ -26,7 +26,7 @@ def test_decision_table():
     )
     assert checks[FLAGS[:-1]].all().all()
     assert not checks.dod_ok.any() and (checks.dod_eclipse > 0.3).all()
-    guide = (Path(__file__).parents[1] / "docs/engineering/cubesat.md").read_text()
+    guide = (Path(__file__).parents[1] / "docs/engineering/cubesat.md").read_text(encoding="utf-8")
     for i, row in report.iterrows():
         assert (
             f"**{i}** scored {row.position_error:.4f} on position and {row.level_error:.4f} "
