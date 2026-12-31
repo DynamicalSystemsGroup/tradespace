@@ -121,10 +121,11 @@ policy supplied by the analyst. The [CubeSat replay](tests/test_proposals.py) ra
 recorded designs for three targets. It checks each measurement against the chart used to select it.
 Run `uv run pytest -q tests/test_proposals.py` to reproduce it. The module is private.
 
-For a fitted chart that maps raw measurements to coordinates, supply one prediction per
-evaluation key. Here the policy minimizes distance to a target, doubling the weight on
-the last coordinate, log V. Use the same attribute order for measurements, directions
-and prior feasible observations.
+Give each evaluation a distinct key without missing values. Include the scenario and
+replicate when they affect the outcome. Supply one prediction per key. Here the policy
+minimizes distance to a target, doubling the weight on the last coordinate, log V.
+Both metrics are positive and larger is better. Reveal only the selected observation
+in this synthetic replay.
 
 ```python
 import numpy as np
@@ -139,7 +140,6 @@ def distance(points, target):
     return np.linalg.norm(delta, axis=1)
 
 
-# Two positive metrics, both larger-is-better. No conditioning needed here.
 prior_feasible = np.array([[1, 6], [2, 3], [3, 2], [6, 1]])
 reg = TradeSpaceRegressor(LinearRegression(), HyperbolicTradeSpace(temperature=20))
 reg.fit([[0], [1], [2], [3]], prior_feasible)
@@ -153,7 +153,6 @@ z, level = reg.predict_coordinates([[1.5], [2.5]])
     policy=distance,
     limit=1,
 )
-# Reveal only the selected observation in this synthetic replay.
 observed_key, measured = {"A": ("A", [2.5, 2.5]), "B": ("B", [4, 1.5])}[best.key]
 result = verify_proposal(
     best,
@@ -167,14 +166,19 @@ result = verify_proposal(
 print(best.key, result)
 ```
 
-Include scenario and replicate in each key when they affect the outcome. Use +1 for
-maximization and −1 for minimization. An empty reference is valid. A failed execution
-takes `measured=None` and `feasible=None` and leaves all verdicts unknown.
+Use the same units and column order for the measurement and prior feasible rows.
+If a fitted pipeline converts raw [attributes](https://dynamicalsystemsgroup.github.io/tradespace/docs/generated/glossary/#a)
+such as cost and mass into metrics, pass that pipeline and the raw values. A chart
+fitted directly on metrics expects metrics. Set each direction for the values you
+supply, +1 to maximize and −1 to minimize.
 
-- `within_band` checks prediction accuracy. `confirmed` also requires feasibility.
-- `target_reached` checks the measured coordinates against the requested target.
-- `extends_frontier` is true when no prior feasible row matches or beats the new feasible
-  row on every metric. Update the reference after accepting a row.
+| Verdict | When it is true |
+| --- | --- |
+| `within_band` | The Euclidean position error and absolute level error are each at most `band`. |
+| `confirmed` | The prediction is within the band and the design is feasible. |
+| `target_reached` | Both errors relative to the target are within the same band, regardless of feasibility. |
+| `extends_frontier` | The design is feasible and no prior feasible row matches or beats it in every column. An empty reference is valid. |
 
-The snapshot keeps the original transform in memory. Keep a separate record of the fit,
-policy, tolerance and training rows for later replay.
+For a failed execution, pass `measured=None` and `feasible=None` to leave all verdicts
+unknown. Update the reference after accepting a row. The snapshot keeps the original
+transform in memory. Save the fit, policy, tolerance and training rows for later replay.

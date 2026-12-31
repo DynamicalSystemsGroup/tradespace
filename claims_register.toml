@@ -10059,6 +10059,147 @@ disposition = "keep"
 source = "the supervisor's sentence for the root page, 2026-11-17 (WP64-decisions.md, \"The root page's closing sentence\")"
 note = "Position claim, the author's judgement: once a model-based method shows its reasoning, says where the data do not reach and can be rerun, automated loops can accelerate exploration and optimization without loss of interpretability. Stated as a possibility (\"can be\"), not a result of the package."
 
+# ---- Experimental candidate ranking (README.md, #46) ----
+
+[[claim]]
+id = "C1140"
+fragment = "ranks the two recorded designs for three targets. It checks each measurement against the chart used to select it."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_cubesat_v2",
+  "func:src/tradespace/_proposals.py::rank_candidates",
+  "func:src/tradespace/_proposals.py::verify_proposal",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1141"
+fragment = "Give each evaluation a distinct key without missing values."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_ranking_rejects_missing_evaluation_keys",
+  "func:src/tradespace/_proposals.py::rank_candidates",
+  "test:tests/test_proposals.py::test_invalid_table",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1142"
+fragment = "Here the policy minimizes distance to a target, doubling the weight on the last coordinate, log V."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_readme_replay",
+  "file:README.md",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1143"
+fragment = "Use the same units and column order for the measurement and prior feasible rows. ... A chart fitted directly on metrics expects metrics. ... +1 to maximize and −1 to minimize."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_frontier_uses_original_measurements_after_scaling",
+  "test:tests/test_proposals.py::test_cubesat_v2",
+  "test:tests/test_proposals.py::test_readme_replay",
+  "glossary:attributes",
+  "glossary:metrics",
+  "func:src/tradespace/_proposals.py::verify_proposal",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1144"
+fragment = "`within_band` | The Euclidean position error and absolute level error are each at most `band`."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_first_point_dominance_and_inclusive_band",
+  "func:src/tradespace/_proposals.py::verify_proposal",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1145"
+fragment = "`confirmed` | The prediction is within the band and the design is feasible."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_policy_and_frozen_prediction",
+  "test:tests/test_proposals.py::test_first_point_dominance_and_inclusive_band",
+  "func:src/tradespace/_proposals.py::verify_proposal",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1146"
+fragment = "`target_reached` | Both errors relative to the target are within the same band, regardless of feasibility."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_policy_and_frozen_prediction",
+  "test:tests/test_proposals.py::test_first_point_dominance_and_inclusive_band",
+  "func:src/tradespace/_proposals.py::verify_proposal",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1147"
+fragment = "`extends_frontier` | The design is feasible and no prior feasible row matches or beats it in every column. An empty reference is valid."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_first_point_dominance_and_inclusive_band",
+  "test:tests/test_proposals.py::test_frontier_uses_original_measurements_after_scaling",
+  "func:src/tradespace/_proposals.py::verify_proposal",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1148"
+fragment = "For a failed execution, pass `measured=None` and `feasible=None` to leave all verdicts unknown."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_first_point_dominance_and_inclusive_band",
+  "func:src/tradespace/_proposals.py::verify_proposal",
+]
+status = "backed"
+disposition = "keep"
+
+[[claim]]
+id = "C1149"
+fragment = "The snapshot keeps the original transform in memory."
+file = "README.md"
+anchor = "Experimental candidate ranking"
+kind = "S"
+backing = [
+  "test:tests/test_proposals.py::test_policy_and_frozen_prediction",
+  "func:src/tradespace/_proposals.py::rank_candidates",
+]
+status = "backed"
+disposition = "keep"
+
 # ---- WP76: the Kitchenham-CSC example page (docs/examples/kitchenham.md) ----
 
 [[claim]]

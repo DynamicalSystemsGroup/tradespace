@@ -166,6 +166,11 @@ def test_first_point_dominance_and_inclusive_band():
     first = check([])
     assert first["position_error"] == first["level_error"] == 5
     assert first["confirmed"] and first["target_reached"] and first["extends_frontier"]
+    infeasible = verify_proposal(
+        proposal, key, [4, 5, 6], feasible=False, reference=[], directions=[1, -1, 1], band=5
+    )
+    assert infeasible["within_band"] and infeasible["target_reached"]
+    assert not infeasible["confirmed"] and not infeasible["extends_frontier"]
     assert not check([[4, 4, 6]])["extends_frontier"]
     assert not check([[4, 5, 6]])["extends_frontier"]
     assert check([[4, 4, 5], [3, 5, 7]])["extends_frontier"]

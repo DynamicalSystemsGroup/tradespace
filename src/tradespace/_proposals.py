@@ -43,9 +43,11 @@ def _valid_key(key):
 def rank_candidates(chart, keys, predictions, target, *, policy, limit=None):
     """Rank by increasing policy score, breaking ties in input order.
 
-    Supply a fitted raw-metric transform and predictions in its [Z, log V] coordinates.
+    Supply a fitted chart and predictions in its [Z, log V] coordinates. Include
+    the fitted conditioning step in the chart when working with raw attributes.
     The policy receives the prediction matrix and one target vector. Its score has no
-    effect on verification. Include scenario and replicate in keys for stochastic runs.
+    effect on verification. Use distinct hashable keys with no missing values.
+    Include scenario and replicate in keys for stochastic runs.
     Use limit=1 to select the best score without constructing other proposal objects.
     A batch shares one snapshot of the fitted transform. No observations enter the policy.
     """
@@ -75,8 +77,11 @@ def rank_candidates(chart, keys, predictions, target, *, policy, limit=None):
 def verify_proposal(proposal, key, measured, *, feasible, reference, directions, band):
     """Check a measurement against its prediction, target and prior feasible rows.
 
-    Raw metrics and reference rows follow the fitted input order. Directions are +1
-    for maximize and -1 for minimize. A duplicate objective vector adds no new point.
+    Use the chart's input units and column order for measured and reference.
+    For a pipeline that conditions raw attributes, supply those attributes to both.
+    For a chart fitted directly on metrics, supply metrics to both. Directions
+    refer to these inputs, +1 for maximize and -1 for minimize. A duplicate
+    objective vector adds no new point.
     A prediction is confirmed only if it is within band and the design is feasible.
     Target attainment tests the requested coordinates independently. Both comparisons
     use the Euclidean position error and absolute level error, each inclusive of band.
