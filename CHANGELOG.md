@@ -7,6 +7,59 @@ All notable changes to this project are recorded here, in the format of
 
 ## [Unreleased]
 
+### Changed
+
+- The slow tests take about 28 minutes on CI instead of 47, and the docs tests 8 instead of 12. Under
+  pytest-xdist each worker now runs its numerical libraries on one thread, and the case study's expensive fits
+  are computed once per run and shared with the other workers (`shared_result` in `tests/conftest.py`).
+- On Linux the slow tests run in three parallel parts, `test (slow-1)` to `test (slow-3)`, balanced by each
+  module's run time; the required check `test (slow)` is now a job that passes when they do. Parts 1 and 2
+  name their modules in `.github/workflows/test.yml`, and part 3 runs every other slow test.
+- The case study's model checking runs on `opensysml` 0.14.1 (it was 0.12.1; the `case` group now asks for
+  `opensysml>=0.14.1`) and on sysml-toolkit v0.14.0 with the standard library of OpenSysML v0.14.1 (it was v0.12.0
+  and v0.12.1). The model, its views, its coverage tables and the dataset are unchanged. The readers of the
+  client's API JSON follow its new form: a tuple is a chain of pairs, a `satisfy` names its requirement usage
+  under `references`, and a `verify requirement` is a `RequirementUsage`. Dependabot offers `opensysml` updates
+  again.
+
+### Fixed
+
+- Further Reading's "root page" link opened the docs index; it now opens the root page, which carries the paper's
+  abstract. The dependency-update notes say the monthly schedule and the cooldowns govern routine version updates
+  only, not security updates.
+
+## [0.3.0] - 2026-12-23
+
+The package now installs on Python 3.12 through 3.15; before, it refused anything newer than 3.12. Its code
+and results are unchanged. The rest is upkeep: current versions of the libraries it is tested with, a simpler
+bug form, and fewer, monthly dependency updates for the maintainers.
+
+### Added
+
+- Python 3.13, 3.14 and 3.15 are supported. `requires-python` is now `>=3.12` (it was `>=3.12,<3.13`), with
+  classifiers for each version. The Tests workflow runs the fast shard on each newer version, and the full suite
+  on 3.12, the version in `.python-version`. `tests/test_ci_shards.py` keeps the workflow, the classifiers and
+  `.python-version` in step.
+
+### Changed
+
+- Dependabot runs monthly instead of weekly, and only offers a release once it is 7 days old (30 for a major
+  Python dependency). Every action bump comes in one pull request, instead of one per wrapper directory for a
+  major. Python bumps come in two: the package's runtime libraries, and the tooling. `opensysml` is held at 0.12
+  until the case study moves to 0.13 (#70). The configuration is read from `main`, so it takes effect with this
+  release.
+- The bug form (`.github/ISSUE_TEMPLATE/bug.yml`) covers the whole repository, not only the package: where it
+  happened (the package, the site, the paper, a workflow, a script), what happened and what should have, and how
+  to see it. The version and environment are optional, and asked for at triage on a package report (#67). The
+  bug rows of `.github/ISSUE_ADMISSIBILITY.md` and `CONTRIBUTING.md` say the same.
+- Dependency updates: the actions `checkout` 7.0.1, `deploy-pages` 5.0.1 and `cache` 6.1.0 (#58 to #62), and
+  in `uv.lock` `numpy` 2.5.5, `scikit-learn` 1.10.0, `pandas` 3.1.2, `pytest-xdist` 3.9.0, `ruff` 0.17.8,
+  `mkdocs-material` 9.8.3, `nbconvert` 7.18.0, `mystmd` 1.15.0 and `z3-solver` 5.5.0.0 (#72).
+
+### Fixed
+
+- The 0.2.0 entry said the `controls` job checks `delete_branch_on_merge`; a code owner's local run does (#69).
+
 ## [0.2.0] - 2026-12-18
 
 No change to the package's code: what a user installs behaves as in 0.1.0. This release brings a rewritten

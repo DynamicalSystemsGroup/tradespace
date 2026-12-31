@@ -14,8 +14,12 @@ SCRIPT = Path(k_terms.__file__)
 
 
 @pytest.fixture(scope="module", params=list(k_terms.REGIMES))
-def result(request):
-    return request.param, k_terms.run_regime(request.param, seeds=[0], verbose=False)
+def result(request, shared_result):
+    regime = request.param
+    run = shared_result(
+        f"k-terms-{regime}", lambda: k_terms.run_regime(regime, seeds=[0], verbose=False)
+    )
+    return regime, run
 
 
 @pytest.mark.slow

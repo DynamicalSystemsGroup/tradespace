@@ -40,8 +40,8 @@ def primary():
 
 
 @pytest.fixture(scope="module")
-def primary_fits(primary):
-    return case.k_fits(primary)
+def primary_fits(primary, shared_result):
+    return shared_result("case-primary-k-fits", lambda: case.k_fits(primary))
 
 
 @pytest.fixture(scope="module")
@@ -50,8 +50,8 @@ def stock():
 
 
 @pytest.fixture(scope="module")
-def stock_fits(stock):
-    return case.k_fits(stock)
+def stock_fits(stock, shared_result):
+    return shared_result("case-stock-k-fits", lambda: case.k_fits(stock))
 
 
 # ---- small-sample behaviour of every function ----------------------------------------------
@@ -541,8 +541,8 @@ def test_regime_comparison_on_frozen_data():
 
 
 @pytest.fixture(scope="module")
-def regressor(primary):
-    return case.fit_regressor(primary)
+def regressor(primary, shared_result):
+    return shared_result("case-primary-regressor", lambda: case.fit_regressor(primary))
 
 
 def test_candidates_are_scored(primary, primary_fits):
@@ -854,11 +854,18 @@ def test_requirements_table_prices_each_requirement_as_spike_b(primary, primary_
     )
 
 
+@pytest.fixture(scope="module")
+def design_sets(shared_result):
+    return shared_result(
+        "case-design-sets", lambda: {r: case.design_sets(r) for r in case.CUBESAT.regimes}
+    )
+
+
 @pytest.mark.slow
-def test_design_sets_share_the_feasible_conditioning():
+def test_design_sets_share_the_feasible_conditioning(design_sets):
     """R-27, OD10 (a): three sets per regime in the feasible set's conditioning; sizes; the
     one-term contending set of the constrained set against the feasible set's."""
-    sets = {r: case.design_sets(r) for r in case.CUBESAT.regimes}
+    sets = design_sets
     t = case.design_sets_table(sets=sets).set_index(["regime", "set"])
     assert t["designs"].tolist() == [3000, 2134, 814, 3000, 2355, 882]
     for by_set in sets.values():
@@ -931,10 +938,10 @@ def test_the_requirements_prices_are_also_in_currency():
 
 
 @pytest.mark.slow
-def test_the_docs_design_sets_block_is_the_case_modules():
+def test_the_docs_design_sets_block_is_the_case_modules(design_sets):
     """The docs' case page prints ``design_sets_summary`` (R-27), generated, not typed."""
     assert _docs_block("# case.design_sets_summary()") == case.design_sets_summary(
-        labels=DOCS_LABELS
+        labels=DOCS_LABELS, sets=design_sets
     )
 
 

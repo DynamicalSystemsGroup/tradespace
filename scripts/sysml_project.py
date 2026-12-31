@@ -155,6 +155,26 @@ def load(path: pathlib.Path):
     return m, {e["@id"]: e for e in els}
 
 
+def tuple_entries(byid, root):
+    """The ids of a tuple expression's entries, in order. The client writes ``(a, b, c)`` as a
+    chain of pairs: the second argument of each ``,`` is the rest of the tuple
+    (``sysx:isSequenceTail``) until the last entry."""
+
+    def pair(i):
+        e = byid[i]
+        return (
+            e["@type"] == "OperatorExpression"
+            and e.get("operator") == ","
+            and len(e.get("argument", ())) == 2
+        )
+
+    node, out = root, []
+    while pair(node) and (node == root or byid[node].get("sysx:isSequenceTail")):
+        head, node = (ref(a) for a in byid[node]["argument"])
+        out.append(head)
+    return [*out, node]
+
+
 def ref(x):
     return x["@id"] if isinstance(x, dict) else x
 
@@ -566,11 +586,12 @@ def behavioural(m, byid, P, revision=10, reasons=None):
     satisfied_by = {r: set() for r in reqs}
     fails_by = {r: set() for r in reqs}  # revision 9: the negated satisfy statements
     # The API JSON keeps the two relations apart: a satisfy statement is a `SatisfyRequirementUsage`
-    # with `subsets` and `subject`; a verify statement is a `RequirementUsage` inside its
-    # verification case (read below). So this loop stays on the one name (WP74).
+    # with `references` (the requirement usage it satisfies) and `subject`; a verify statement is a
+    # `RequirementUsage` inside its verification case (read below). So this loop stays on the one
+    # name (WP74).
     for e in byid.values():
         if e["@type"] == "SatisfyRequirementUsage":
-            req_usage = ref(e["subsets"])
+            req_usage = ref(e["references"])
             if typing.get(req_usage) in satisfied_by:
                 negated = revision >= 9 and e.get("isNegated")
                 (fails_by if negated else satisfied_by)[typing[req_usage]].add(
@@ -663,13 +684,12 @@ def behavioural(m, byid, P, revision=10, reasons=None):
         and i.count("__") == analysis.count("__") + 1
         and short(i) not in ("cubesat", "attributes")
     }
-    entry_root = analysis + "__attributes_pvalue_pa"
+    entries = tuple_entries(byid, analysis + "__attributes_pvalue")
 
     def entry_of(name):
         kind, ident = METRIC_ELEMENT[name]
-        for i, e in byid.items():
-            if not (i.startswith(entry_root) and i[len(entry_root) :].isdigit()):
-                continue
+        for i in entries:
+            e = byid[i]
             if kind == "calc" and e.get("function") and ref(e["function"]) == mcalc[name]:
                 return i
             if (

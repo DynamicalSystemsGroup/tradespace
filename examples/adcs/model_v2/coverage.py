@@ -362,19 +362,26 @@ class ModelGraph:
     def analysis_entries(self, analysis: str) -> list[str]:
         """The ids of the entries an analysis returns, in order: the positions of a tuple, or the
         expression itself when the analysis returns one entry (whose own arguments are not
-        entries)."""
+        entries). The client writes a tuple as a chain of pairs: the second argument of each ``,``
+        is the rest of the tuple (``sysx:isSequenceTail``) until the last entry."""
         root = analysis + "__attributes_pvalue"
-        positions = sorted(
-            (i for i in self.byid if re.fullmatch(re.escape(root) + r"_pa\d+", i)),
-            key=lambda i: int(i.rsplit("_pa", 1)[1]),
-        )
-        if root in self.byid and self.byid[root]["@type"] in (
-            "InvocationExpression",
-            "FeatureChainExpression",
-            "FeatureReferenceExpression",
+        if root not in self.byid:
+            return []
+        node, entries = root, []
+        while self.is_sequence(node) and (
+            node == root or self.byid[node].get("sysx:isSequenceTail")
         ):
-            return [root]
-        return positions
+            head, node = (ref(a) for a in self.byid[node]["argument"])
+            entries.append(head)
+        return [*entries, node]
+
+    def is_sequence(self, node: str) -> bool:
+        e = self.byid[node]
+        return (
+            e["@type"] == "OperatorExpression"
+            and e.get("operator") == ","
+            and len(e.get("argument", ())) == 2
+        )
 
     def metrics(self) -> list[Metric]:
         """The traded metrics: the measurement attributes marked MoE/MoP that the slew analysis
