@@ -67,7 +67,7 @@ NAV_PAGES = [
 # Pages on disk and in the contract that are not navigation entries: the router of the typed
 # address /docs/user-guide/ (contract version 22), one line, no content.
 ROUTER_PAGES = {"user-guide/index.md"}
-# Word budgets of the hand-written pages (code blocks and tables excluded), total at most 7,600.
+# Word budgets of the hand-written pages (code blocks and tables excluded).
 BUDGETS = {
     # 206 until 2026-11-14, when the supervisor asked for a figure and a quickstart on the docs
     # home ("docs home needs a figure and a quickstart code block"); the alt text and caption count.
@@ -75,6 +75,10 @@ BUDGETS = {
     # disincentivizes bloating it"
     "index.md": 350,
     "getting-started.md": 348,
+    "engineering/cubesat.md": 700,
+    "engineering/battery.md": 700,
+    "engineering/study.md": 700,
+    "engineering/elasticity.md": 700,
     "user-guide/index.md": 4,  # the router: its title line, "Start here: Overview"
     "user-guide/overview.md": 399,
     "user-guide/conditioning.md": 610,
@@ -111,7 +115,8 @@ BUDGETS = {
 # 11335 until WP76 (+700, the Kitchenham-CSC page; +10, its route on Examples); 12045 until his
 # clause for observed cases on the docs home (2026-11-17, +10); WP81 (the paper pointers out, the
 # working paper named on the home and in Further reading) is net negative, so the cap stays
-TOTAL_BUDGET = 12055
+# #45 and #94 add 2,200 to 12,055 for the four guides (2,122 words plus editing room).
+TOTAL_BUDGET = 14255
 # Post-release live routes (the punch list names each; stage_site.REVIEW_PAGES follows them).
 LIVE_ROUTES = (
     "docs/",
@@ -259,9 +264,9 @@ def test_nav_pages_exist_and_cover_the_contract_pages(mkdocs_config):
     assert on_disk == (set(pages) | ROUTER_PAGES) - GENERATED_PAGES
 
 
-@pytest.mark.parametrize("page", [p for p in NAV_PAGES if p.startswith("engineering/")])
-def test_engineering_recipe_budget(page):
-    assert prose_words(DOCS / page) <= 700
+def test_word_budget_covers_all_engineering_guides():
+    guides = {p for p in NAV_PAGES if p.startswith("engineering/")}
+    assert guides <= BUDGETS.keys()
 
 
 def test_word_budgets_hold():
