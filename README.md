@@ -113,3 +113,72 @@ The license is MIT.
 - `derivation/`: the proofs of the method's results as SymPy scripts, one per lemma.
 - `tests/` and `scripts/`: the test suite, the build and check tools.
 - `work-packages/` and `notes/`: the build's record and working notes; not needed to use the package.
+
+## Experimental candidate ranking
+
+[Ranking and verification](src/tradespace/_proposals.py) take an existing fitted chart and a
+policy supplied by the analyst. The [CubeSat replay](tests/test_proposals.py) ranks the two
+recorded designs for three targets. It checks each measurement against the chart used to select it.
+Run `uv run pytest -q tests/test_proposals.py` to reproduce it. The module is private.
+
+Give each evaluation a distinct key without missing values. Include the scenario and
+replicate when they affect the outcome. Supply one prediction per key. Here the policy
+minimizes distance to a target, doubling the weight on the last coordinate, log V.
+Both metrics are positive and larger is better. Reveal only the selected observation
+in this synthetic replay.
+
+```python
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from tradespace import HyperbolicTradeSpace, TradeSpaceRegressor
+from tradespace._proposals import rank_candidates, verify_proposal
+
+
+def distance(points, target):
+    delta = points - target
+    delta[:, -1] *= 2
+    return np.linalg.norm(delta, axis=1)
+
+
+prior_feasible = np.array([[1, 6], [2, 3], [3, 2], [6, 1]])
+reg = TradeSpaceRegressor(LinearRegression(), HyperbolicTradeSpace(temperature=20))
+reg.fit([[0], [1], [2], [3]], prior_feasible)
+keys, target = ["A", "B"], [0, 0]
+z, level = reg.predict_coordinates([[1.5], [2.5]])
+(best,) = rank_candidates(
+    reg.trade_space_,
+    keys,
+    np.column_stack((z, level)),
+    target,
+    policy=distance,
+    limit=1,
+)
+observed_key, measured = {"A": ("A", [2.5, 2.5]), "B": ("B", [4, 1.5])}[best.key]
+result = verify_proposal(
+    best,
+    observed_key,
+    measured,
+    feasible=True,
+    reference=prior_feasible,
+    directions=[1, 1],
+    band=0.05,
+)
+print(best.key, result)
+```
+
+Use the same units and column order for the measurement and prior feasible rows.
+If a fitted pipeline converts raw [attributes](https://dynamicalsystemsgroup.github.io/tradespace/docs/generated/glossary/#a)
+such as cost and mass into metrics, pass that pipeline and the raw values. A chart
+fitted directly on metrics expects metrics. Set each direction for the values you
+supply, +1 to maximize and −1 to minimize.
+
+| Verdict | When it is true |
+| --- | --- |
+| `within_band` | The Euclidean position error and absolute level error are each at most `band`. |
+| `confirmed` | The prediction is within the band and the design is feasible. |
+| `target_reached` | Both errors relative to the target are within the same band, regardless of feasibility. |
+| `extends_frontier` | The design is feasible and no prior feasible row matches or beats it in every column. An empty reference is valid. |
+
+For a failed execution, pass `measured=None` and `feasible=None` to leave all verdicts
+unknown. Update the reference after accepting a row. The snapshot keeps the original
+transform in memory. Save the fit, policy, tolerance and training rows for later replay.
