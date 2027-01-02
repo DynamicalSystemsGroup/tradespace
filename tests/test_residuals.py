@@ -155,13 +155,27 @@ def test_compare_lists_a_rise_and_strict_fails(tree, tmp_path_factory, capsys):
     base = tmp_path_factory.mktemp("base") / "base.json"
     assert cr.main(["--root", str(tree), "--write-baseline", str(base)]) == 0
     assert cr.main(["--root", str(tree), "--compare", str(base), "--strict"]) == 0
+    # a rise of another count is listed and does not fail --strict; a metanarration rise does
+    (tree / "README.md").write_text(PLANTED + PATHS + "\nIt is very very robust.\n", "utf-8")
+    capsys.readouterr()
+    assert cr.main(["--root", str(tree), "--compare", str(base), "--strict"]) == 0
+    assert "README.md: intensifiers" in capsys.readouterr().out
     (tree / "README.md").write_text(
         PLANTED + PATHS + "\nIn summary, it is very very robust.\n", "utf-8"
     )
     assert cr.main(["--root", str(tree), "--compare", str(base)]) == 0
     assert cr.main(["--root", str(tree), "--compare", str(base), "--strict"]) == 1
     out = capsys.readouterr().out
-    assert "README.md: intensifiers" in out
+    assert "README.md: intensifiers" in out and "README.md: metanarration" in out
+
+
+def test_strict_counts_a_new_file_from_zero(tree, tmp_path_factory):
+    base = tmp_path_factory.mktemp("base") / "base.json"
+    assert cr.main(["--root", str(tree), "--write-baseline", str(base)]) == 0
+    (tree / "docs" / "new.md").write_text("# New\n\nThe fit is very robust.\n", "utf-8")
+    assert cr.main(["--root", str(tree), "--compare", str(base), "--strict"]) == 0
+    (tree / "docs" / "new.md").write_text("# New\n\nThis section shows the fit.\n", "utf-8")
+    assert cr.main(["--root", str(tree), "--compare", str(base), "--strict"]) == 1
 
 
 def test_the_committed_baseline_has_the_reports_shape():
@@ -206,12 +220,13 @@ def test_views_filter_limits_the_report_and_the_compare(tree, tmp_path_factory, 
     base = tmp_path_factory.mktemp("base") / "base.json"
     assert cr.main(["--root", str(root), "--write-baseline", str(base)]) == 0
     # a rise outside the views is not compared; a rise inside them is
-    (root / "README.md").write_text(PLANTED + PATHS + "\nIt is very very robust.\n", "utf-8")
+    (root / "README.md").write_text(PLANTED + PATHS + "\nIn summary, it is robust.\n", "utf-8")
     views = ["--views", "paper,appendix"]
     assert cr.main(["--root", str(root), "--compare", str(base), "--strict", *views]) == 0
     assert cr.main(["--root", str(root), "--compare", str(base), "--strict"]) == 1
     nb = json.loads((root / "paper" / "paper.ipynb").read_text(encoding="utf-8"))
-    nb["cells"][0]["source"] = ["# The paper\n\nThe fit is very robust and very crucial.\n"]
+    text = "# The paper\n\nNote that the fit is very robust and very crucial.\n"
+    nb["cells"][0]["source"] = [text]
     (root / "paper" / "paper.ipynb").write_text(json.dumps(nb), encoding="utf-8")
     capsys.readouterr()
     assert cr.main(["--root", str(root), "--compare", str(base), "--strict", *views]) == 1
@@ -223,7 +238,7 @@ def test_views_filter_limits_the_report_and_the_compare(tree, tmp_path_factory, 
 
 
 @pytest.mark.paper
-def test_paper_residual_counts_do_not_rise(capsys):
+def test_paper_metanarration_does_not_rise(capsys):
     code = cr.main(["--compare", str(BASELINE), "--strict", "--views", "paper,appendix"])
     out = capsys.readouterr().out
     assert code == 0, out[out.find("against the baseline") :]

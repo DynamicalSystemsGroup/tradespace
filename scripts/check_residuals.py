@@ -25,13 +25,18 @@ glossary or notation link) is in that paragraph. The project's own terms are che
     uv run python scripts/check_residuals.py                    # the report as a table
     uv run python scripts/check_residuals.py --json             # the same as JSON
     uv run python scripts/check_residuals.py --compare scripts/residuals_baseline.json
-    uv run python scripts/check_residuals.py --compare ... --strict   # exit 1 if a count rose
+    uv run python scripts/check_residuals.py --compare ... --strict   # exit 1 if metanarration rose
     uv run python scripts/check_residuals.py --write-baseline scripts/residuals_baseline.json
     uv run python scripts/check_residuals.py --root DIR         # another tree (tests use this)
     uv run python scripts/check_residuals.py --views paper,appendix --compare ... --strict
 
 ``--views`` limits the report and the comparison to the surfaces of the named views
 (``scripts/prose_surfaces.py``, ``VIEWS``): the paper's workflow compares ``paper,appendix``.
+
+``--compare`` lists every count that rose. ``--strict`` fails only on ``STRICT_KEYS``, metanarration
+(the standing rule of ``AGENTS.md``), with a file new since the baseline counted from zero; the
+other counts send a reader to a sentence and do not fail a build (the supervisor, 2027-01-01, issue
+#66: those guards were arbitrary).
 """
 
 from __future__ import annotations
@@ -417,25 +422,30 @@ def parse_views(text: str) -> frozenset[str]:
 
 
 RISE_KEYS = (*COUNT_KEYS, "acronyms_undefined_at_first_use", "terms_undefined_at_first_use")
+STRICT_KEYS = ("metanarration",)
 
 
-def compare(current: dict, base: dict) -> list[str]:
-    """Rises against the baseline, by file (stable under renamed headings) and by surface."""
+def compare(current: dict, base: dict, keys: tuple[str, ...] | None = None) -> list[str]:
+    """Rises against the baseline, by file (stable under renamed headings) and by surface.
+
+    With ``keys``, only those counts, and a file new since the baseline is counted from zero."""
     rises = []
     cf, bf = file_totals(current), file_totals(base)
     for f, t in cf.items():
         b = bf.get(f)
         if b is None:
-            rises.append(f"{f}: new file (not in the baseline)")
-            continue
-        for k in RISE_KEYS:
+            if keys is None:
+                rises.append(f"{f}: new file (not in the baseline)")
+                continue
+            b = {}
+        for k in RISE_KEYS if keys is None else keys:
             if t.get(k, 0) > b.get(k, 0):
                 rises.append(f"{f}: {k} {b.get(k, 0)} -> {t.get(k, 0)}")
     for sid, v in current["surfaces"].items():
         b = base["surfaces"].get(sid)
         if b is None:
             continue
-        for k in COUNT_KEYS:
+        for k in COUNT_KEYS if keys is None else keys:
             if v[k] > b[k]:
                 rises.append(f"{sid}: {k} {b[k]} -> {v[k]}")
     return rises
@@ -496,7 +506,9 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=str(ROOT), help="tree to report on (default: the repository)")
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
     ap.add_argument("--compare", help="baseline JSON; print the counts that rose")
-    ap.add_argument("--strict", action="store_true", help="with --compare, exit 1 if a count rose")
+    ap.add_argument(
+        "--strict", action="store_true", help="with --compare, exit 1 if metanarration rose"
+    )
     ap.add_argument("--write-baseline", help="write the report, with the head, to this JSON file")
     ap.add_argument(
         "--views",
@@ -527,8 +539,13 @@ def main(argv=None) -> int:
         print(f"\nagainst the baseline (head {base.get('head', '?')}): {len(rises)} count(s) rose")
         for r in rises:
             print("  " + r)
-        if rises and args.strict:
-            return 1
+        if args.strict:
+            failing = compare(rep, base, STRICT_KEYS)
+            print(f"--strict fails on {', '.join(STRICT_KEYS)}: {len(failing)} rise(s)")
+            for r in failing:
+                print("  " + r)
+            if failing:
+                return 1
     return 0
 
 

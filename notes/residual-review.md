@@ -147,7 +147,8 @@ supervisor.
   surface is assigned and none missed. (`uv run python scripts/prose_surfaces.py`; `--json`.)
 - `scripts/check_residuals.py` reports the mechanical patterns per surface and the first uses of acronyms and
   glossary terms per document, against a baseline (`scripts/residuals_baseline.json`, generated at a recorded head).
-  It edits nothing. (`--compare scripts/residuals_baseline.json` lists the counts that rose; `--strict` exits 1.)
+  It edits nothing. (`--compare scripts/residuals_baseline.json` lists the counts that rose; `--strict` exits 1 only
+  when metanarration rose, a new file counted from zero.)
 - `tests/test_residuals.py` plants each pattern and checks the report's form.
 
 ## The pass
@@ -163,7 +164,7 @@ supervisor.
    what the sentence no longer did, in the decision record). Routed flags go to their owners. Entry-surface changes
    are listed for the supervisor.
 4. **Second reading.** A second fresh reader per surface fills the confirmation form on the rendered result.
-5. **Close.** `uv run python scripts/check_residuals.py --compare scripts/residuals_baseline.json --strict`: no
+5. **Close.** `uv run python scripts/check_residuals.py --compare scripts/residuals_baseline.json`: no
    count rises; the generated paper outputs and the claims tests unchanged; the flag tables, confirmations and the
    before-and-after counts are in `WP38-review.md` and named in the reviewer's guide.
 

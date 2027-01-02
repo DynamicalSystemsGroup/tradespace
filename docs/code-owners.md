@@ -100,7 +100,7 @@ conformance by running the check, fitness by looking and signing the judgement. 
 scripts/release_checks.py gates` on the branch: the Tests workflow's checks, the vocabulary, surface, settings and
 branch checks, one line each with a verdict. Merge into `dev`; the repository setting deletes the merged branch, and a
 `qc/*` branch or a stale branch the `branches` check names is deleted by a code owner. A dependency
-update, Dependabot's pull request into `dev`, has no template and no issue: its steps are the next section.
+update, Dependabot's pull request into `dev`, has no template and no issue: its steps are under [Dependency updates](#dependency-updates).
 
 ## Dependency updates
 
