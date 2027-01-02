@@ -185,8 +185,8 @@ lands.
 claims, each claim backed by a lemma step, a generated value, a test or a verified source, in the glossary's words and
 without metanarration; no passing check stands in for that reading. The machine covers the rest, in the paper workflow
 (`.github/workflows/paper.yml`): the notebooks execute from a clean kernel and match their committed outputs, the
-paper's tests pass, the residual counts do not rise above the baseline, the HTML builds, and the key manifest equals
-the built identifiers.
+paper's tests pass, no metanarration is added against the residual baseline (the other residual counts are reported,
+not enforced), the HTML builds, and the key manifest equals the built identifiers.
 
 **How it is published.** A pin is one tag, one approval, one record. An approver prepares it on `paper` (`uv run
 --no-project python scripts/paper_pin.py prepare --tag paper-<shape>-<date>`, which writes the mode file; a section

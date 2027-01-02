@@ -61,10 +61,10 @@ across the whole sweep, with the largest move in the third. The fifth metric par
 temperature (its exponent is above the participation threshold of 0.001) but is outside the
 contending set: the softness of the maximum holds it in.
 
-**The price is effective sample size.** Raising tau leaves fewer designs carrying the fit. Here
-`n_eff_` is 162 at tau = 3 of 300 designs, 5.3 at the convention's fit temperature and 1.3 at
-infinity. The convention, 10 percent of designs above V = 1, is one point on that trade. Move it by
-the target:
+**The price is effective sample size.** Raising tau leaves fewer designs carrying the fit. On the
+planted table `n_eff_` is 162 at tau = 3 of 300 designs, 5.3 at the convention's fit temperature and
+1.3 at infinity. The convention, 10 percent of designs above V = 1, is one point on that trade. Move
+it by the target:
 
 <!-- vocab-exempt: select temperature -->
 ```python {.runnable}
