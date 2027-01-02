@@ -1,6 +1,6 @@
 {
  "head": "c0fe11b",
- "note": "taken at the dev head c0fe11b; taken again when the pass starts",
+ "note": "taken at the dev head c0fe11b; taken again when the pass starts. The four engineering guides were added at c28a5846 under #45.",
  "schema": 1,
  "thresholds": {
   "long_sentence_words": 35,
@@ -11,23 +11,23 @@
   "restatement_overlap": 0.6
  },
  "totals": {
-  "words": 73192,
-  "prose_words": 35978,
-  "sentences": 1710,
+  "words": 75265,
+  "prose_words": 38051,
+  "sentences": 1901,
   "metanarration": 17,
-  "hedges": 12,
+  "hedges": 15,
   "intensifiers": 4,
   "parens": 659,
   "long_parens": 68,
   "path_parens": 8,
   "dense_paras": 78,
   "restatements": 6,
-  "long_sentences": 188,
+  "long_sentences": 189,
   "compound": 180,
   "deep_clauses": 3,
-  "acronyms_undefined_at_first_use": 22,
-  "acronyms_never_expanded": 21,
-  "terms_undefined_at_first_use": 192
+  "acronyms_undefined_at_first_use": 26,
+  "acronyms_never_expanded": 25,
+  "terms_undefined_at_first_use": 209
  },
  "surfaces": {
   "paper/abstract": {
@@ -1542,6 +1542,94 @@
    "mean_sentence": 14.3,
    "max_sentence": 80
   },
+  "docs/engineering/battery.md": {
+   "file": "docs/engineering/battery.md",
+   "kind": "docs",
+   "words": 442,
+   "prose_words": 442,
+   "paragraphs": 9,
+   "sentences": 44,
+   "metanarration": 0,
+   "hedges": 0,
+   "intensifiers": 0,
+   "parens": 0,
+   "long_parens": 0,
+   "path_parens": 0,
+   "dense_paras": 0,
+   "restatements": 0,
+   "long_sentences": 0,
+   "compound": 0,
+   "deep_clauses": 0,
+   "max_parens": 0,
+   "mean_sentence": 9.6,
+   "max_sentence": 21
+  },
+  "docs/engineering/cubesat.md": {
+   "file": "docs/engineering/cubesat.md",
+   "kind": "docs",
+   "words": 660,
+   "prose_words": 660,
+   "paragraphs": 15,
+   "sentences": 65,
+   "metanarration": 0,
+   "hedges": 0,
+   "intensifiers": 0,
+   "parens": 0,
+   "long_parens": 0,
+   "path_parens": 0,
+   "dense_paras": 0,
+   "restatements": 0,
+   "long_sentences": 0,
+   "compound": 0,
+   "deep_clauses": 0,
+   "max_parens": 0,
+   "mean_sentence": 9.7,
+   "max_sentence": 24
+  },
+  "docs/engineering/elasticity.md": {
+   "file": "docs/engineering/elasticity.md",
+   "kind": "docs",
+   "words": 347,
+   "prose_words": 347,
+   "paragraphs": 7,
+   "sentences": 32,
+   "metanarration": 0,
+   "hedges": 1,
+   "intensifiers": 0,
+   "parens": 0,
+   "long_parens": 0,
+   "path_parens": 0,
+   "dense_paras": 0,
+   "restatements": 0,
+   "long_sentences": 0,
+   "compound": 0,
+   "deep_clauses": 0,
+   "max_parens": 0,
+   "mean_sentence": 10.1,
+   "max_sentence": 17
+  },
+  "docs/engineering/study.md": {
+   "file": "docs/engineering/study.md",
+   "kind": "docs",
+   "words": 624,
+   "prose_words": 624,
+   "paragraphs": 8,
+   "sentences": 50,
+   "metanarration": 0,
+   "hedges": 2,
+   "intensifiers": 0,
+   "parens": 0,
+   "long_parens": 0,
+   "path_parens": 0,
+   "dense_paras": 0,
+   "restatements": 0,
+   "long_sentences": 1,
+   "compound": 0,
+   "deep_clauses": 0,
+   "max_parens": 0,
+   "mean_sentence": 11.9,
+   "max_sentence": 41
+  },
   "docs/examples.md": {
    "file": "docs/examples.md",
    "kind": "docs",
@@ -2320,6 +2408,290 @@
     }
    ],
    "terms_undefined_at_first_use": 14
+  },
+  "docs/engineering/battery.md": {
+   "acronyms": [
+    {
+     "acronym": "ID",
+     "first_surface": "docs/engineering/battery.md",
+     "first_location": "line 3",
+     "count": 1,
+     "defined_at_first_use": false,
+     "expanded_anywhere": false
+    }
+   ],
+   "acronyms_undefined_at_first_use": 1,
+   "acronyms_never_expanded": 1,
+   "terms": [
+    {
+     "term": "check",
+     "first_surface": "docs/engineering/battery.md",
+     "first_location": "line 17",
+     "count": 5,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "configuration",
+     "first_surface": "docs/engineering/battery.md",
+     "first_location": "line 29",
+     "count": 2,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "proposal",
+     "first_surface": "docs/engineering/battery.md",
+     "first_location": "line 3",
+     "count": 2,
+     "defined_at_first_use": false
+    }
+   ],
+   "terms_undefined_at_first_use": 3
+  },
+  "docs/engineering/cubesat.md": {
+   "acronyms": [
+    {
+     "acronym": "CSV",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 10",
+     "count": 1,
+     "defined_at_first_use": false,
+     "expanded_anywhere": false
+    },
+    {
+     "acronym": "ID",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 67",
+     "count": 1,
+     "defined_at_first_use": false,
+     "expanded_anywhere": false
+    }
+   ],
+   "acronyms_undefined_at_first_use": 2,
+   "acronyms_never_expanded": 2,
+   "terms": [
+    {
+     "term": "chart",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 67",
+     "count": 1,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "check",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 3",
+     "count": 6,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "configuration",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 3",
+     "count": 9,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "metrics",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 46",
+     "count": 3,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "proposal",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 1",
+     "count": 6,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "reach",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 84",
+     "count": 1,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "selection-rule",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 61",
+     "count": 2,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "term",
+     "first_surface": "docs/engineering/cubesat.md",
+     "first_location": "line 97",
+     "count": 1,
+     "defined_at_first_use": true
+    }
+   ],
+   "terms_undefined_at_first_use": 3
+  },
+  "docs/engineering/elasticity.md": {
+   "acronyms": [],
+   "acronyms_undefined_at_first_use": 0,
+   "acronyms_never_expanded": 0,
+   "terms": [
+    {
+     "term": "check",
+     "first_surface": "docs/engineering/elasticity.md",
+     "first_location": "line 78",
+     "count": 2,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "conditioning",
+     "first_surface": "docs/engineering/elasticity.md",
+     "first_location": "line 10",
+     "count": 1,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "elasticity",
+     "first_surface": "docs/engineering/elasticity.md",
+     "first_location": "line 46",
+     "count": 2,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "metrics",
+     "first_surface": "docs/engineering/elasticity.md",
+     "first_location": "line 58",
+     "count": 1,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "term",
+     "first_surface": "docs/engineering/elasticity.md",
+     "first_location": "line 62",
+     "count": 1,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "trade-off",
+     "first_surface": "docs/engineering/elasticity.md",
+     "first_location": "line 3",
+     "count": 2,
+     "defined_at_first_use": false
+    }
+   ],
+   "terms_undefined_at_first_use": 5
+  },
+  "docs/engineering/study.md": {
+   "acronyms": [
+    {
+     "acronym": "ID",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 11",
+     "count": 2,
+     "defined_at_first_use": false,
+     "expanded_anywhere": false
+    }
+   ],
+   "acronyms_undefined_at_first_use": 1,
+   "acronyms_never_expanded": 1,
+   "terms": [
+    {
+     "term": "attributes",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 11",
+     "count": 2,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "chart",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 11",
+     "count": 3,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "check",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 24",
+     "count": 4,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "conditioning",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 62",
+     "count": 1,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "configuration",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 3",
+     "count": 8,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "constraint",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 55",
+     "count": 1,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "elasticity",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 62",
+     "count": 1,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "loss",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 30",
+     "count": 3,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "metrics",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 62",
+     "count": 3,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "objective",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 62",
+     "count": 1,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "proposal",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 11",
+     "count": 3,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "share",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 24",
+     "count": 1,
+     "defined_at_first_use": false
+    },
+    {
+     "term": "tension",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 62",
+     "count": 1,
+     "defined_at_first_use": true
+    },
+    {
+     "term": "trade-off",
+     "first_surface": "docs/engineering/study.md",
+     "first_location": "line 3",
+     "count": 2,
+     "defined_at_first_use": false
+    }
+   ],
+   "terms_undefined_at_first_use": 6
   },
   "docs/examples.md": {
    "acronyms": [],

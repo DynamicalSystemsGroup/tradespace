@@ -30,7 +30,7 @@
 # Floor rule (R-8): a pinned list may grow without an amendment (same commit as the manifest edit),
 # never shrink or rename without one.
 
-contract_version = 31
+contract_version = 32
 
 [package]
 import_name = "tradespace"
@@ -173,7 +173,7 @@ sample_designs = ["n", "seed", "model"]
 [case]
 dir = "examples/adcs/"
 pythonpath = [".", "src", "examples/adcs"]
-modules = ["k_terms", "generate_dataset", "design_space", "cubesat_model", "adcs_sim", "make_check_designs"]
+modules = ["k_terms", "generate_dataset", "design_space", "cubesat_model", "adcs_sim", "make_check_designs", "replay_proposals", "battery_check"]
 regimes = ["primary", "stock"]
 regime_attribute = "k_terms.REGIMES"
 data_dir = "examples/adcs/data/v2/"   # amendment 13: the data of record the case module reads
@@ -221,6 +221,14 @@ predict = []
 simulate = []
 main = ["argv"]
 
+[case.signatures.replay_proposals]
+rank = ["predictions", "level_weight"]
+replay = ["data"]
+
+[case.signatures.battery_check]
+evaluate_pair = ["model_text"]
+compare = []
+
 [case.figures]
 dir = "examples/adcs/figures/"
 format = "png"
@@ -247,7 +255,7 @@ generated_consumer = "the paper's build (appendices); not the docsite"
 [docs]
 dir = "docs/"
 pages = [
-  "index.md", "getting-started.md", "user-guide/index.md", "user-guide/overview.md", "user-guide/conditioning.md",
+  "index.md", "getting-started.md", "engineering/cubesat.md", "engineering/battery.md", "engineering/study.md", "engineering/elasticity.md", "user-guide/index.md", "user-guide/overview.md", "user-guide/conditioning.md",
   "user-guide/fitting.md", "user-guide/temperature.md", "user-guide/choosing-k.md", "user-guide/tensions.md", "user-guide/tension-routes.md", "user-guide/chart.md",
   "user-guide/prediction.md", "user-guide/termination.md", "user-guide/limitations.md",
   "examples.md", "examples/perovskite.md", "examples/amniote.md", "examples/wheat.md", "examples/kitchenham.md", "bridge.md", "theory.md", "further-reading.md", "code-owners.md",
@@ -278,7 +286,7 @@ rename_rule = "the presentation side owns the pages; the technical side edits no
 api_reference_page = "docs/api-reference.md"
 api_reference_source = "numpydoc docstrings of the public names, rendered by the docsite"
 presentation_pages = [
-  "docs/index.md", "docs/getting-started.md", "docs/user-guide/index.md", "docs/user-guide/overview.md",
+  "docs/index.md", "docs/getting-started.md", "docs/engineering/cubesat.md", "docs/engineering/battery.md", "docs/engineering/study.md", "docs/engineering/elasticity.md", "docs/user-guide/index.md", "docs/user-guide/overview.md",
   "docs/user-guide/conditioning.md", "docs/user-guide/fitting.md", "docs/user-guide/temperature.md", "docs/user-guide/choosing-k.md", "docs/user-guide/tensions.md", "docs/user-guide/tension-routes.md",
   "docs/user-guide/chart.md", "docs/user-guide/prediction.md", "docs/user-guide/termination.md",
   "docs/user-guide/limitations.md", "docs/examples.md", "docs/examples/perovskite.md", "docs/examples/amniote.md", "docs/examples/wheat.md", "docs/examples/kitchenham.md", "docs/bridge.md", "docs/theory.md", "docs/further-reading.md", "docs/code-owners.md", "docs/api-reference.md",
@@ -348,6 +356,7 @@ paths = [
   "docs/superpowers/",
   "examples/adcs/k_terms.py", "examples/adcs/generate_dataset.py", "examples/adcs/design_space.py",
   "examples/adcs/cubesat_model.py", "examples/adcs/adcs_sim.py", "examples/adcs/make_check_designs.py",
+  "examples/adcs/replay_proposals.py", "examples/adcs/battery_check.py",
   "examples/adcs/cubesat_tradespace.sysml",
   "examples/adcs/extended_design_space.sysml", "examples/adcs/data/", "examples/adcs/figures/",
   "examples/adcs/model_v2/", "examples/adcs/experiments/", "examples/adcs/case-model.md",
@@ -365,7 +374,7 @@ paths = [
 [ownership.wp8a]
 paths = [
   "mkdocs.yml", "glossary.yaml", "site/", "scripts/", ".github/workflows/site.yml",
-  ".github/workflows/pages-deploy.yml", "tests/test_site.py", "tests/test_paper_slot.py", "docs/index.md", "docs/getting-started.md", "docs/user-guide/",
+  ".github/workflows/pages-deploy.yml", "tests/test_site.py", "tests/test_paper_slot.py", "docs/index.md", "docs/getting-started.md", "docs/engineering/", "docs/user-guide/",
   "docs/api-reference.md", "docs/examples.md", "docs/examples/", "docs/bridge.md", "docs/theory.md", "docs/further-reading.md", "docs/code-owners.md", "docs/generated/", "docs/superpowers/notes/paper-sources/",
 ]
 

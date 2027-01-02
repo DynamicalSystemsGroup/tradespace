@@ -84,6 +84,19 @@ The [cubesat case study](https://dynamicalsystemsgroup.github.io/tradespace/docs
 working paper uses, a synthetic satellite demonstrator with its SysML v2 system model, is in
 `examples/adcs/`.
 
+## Engineering studies
+
+[Check three CubeSat proposals](docs/engineering/cubesat.md) against recorded simulations or
+[plan a study with your own data](docs/engineering/study.md). Replay the CubeSat decision offline
+from this checkout with `uv run python examples/adcs/replay_proposals.py`.
+
+To [test a larger battery](docs/engineering/battery.md), run
+`uv run python examples/adcs/battery_check.py` with the default case dependencies.
+For a measured dataset, [convert a fitted elasticity to grain and straw yields](docs/engineering/elasticity.md).
+
+See the [engineering wiki drafts](wiki/Home.md) for the case architecture, external solar
+water study and research questions.
+
 ## Contributing
 
 Report bugs, improve the docs or add a reproducible example. Follow the

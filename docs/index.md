@@ -8,6 +8,8 @@ For an analyst with a table of evaluated designs, or of observed cases: reported
 - [Read the limits](user-guide/limitations.md)
 - [See the worked case](examples.md): a cubesat trade study, a synthetic satellite demonstrator.
 - [Pick a point on the chart and get a design](bridge.md): the route back and how to check it.
+- [Check CubeSat proposals](engineering/cubesat.md)
+- [Plan a study](engineering/study.md)
 
 `tradespace` learns the shape of a design trade space from evaluated designs. Give it a
 table of designs, each scored on several metrics where larger is better, and it fits a frontier
